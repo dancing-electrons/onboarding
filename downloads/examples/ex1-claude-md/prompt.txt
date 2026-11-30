@@ -1,0 +1,1 @@
+Using data/temperature.csv, make a figure of the monthly mean temperature and write a five-line summary of what it shows.

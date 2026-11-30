@@ -1,0 +1,1 @@
+Read the three PDFs in papers/ and compare their research question, method, data and main result in one table.

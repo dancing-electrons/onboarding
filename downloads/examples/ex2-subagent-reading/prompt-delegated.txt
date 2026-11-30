@@ -1,0 +1,1 @@
+Use one subagent per PDF in papers/. Each subagent reads its paper and returns exactly five bullets (research question, method, data, main result, main limitation), each with the page number it came from. Then compare the three papers in one table, using only those bullets.
