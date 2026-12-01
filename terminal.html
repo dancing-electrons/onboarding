@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal Setup</title>
+<meta name="description" content="Set up a terminal for research: Windows Terminal, Linux on Windows with WSL and Rocky Linux 10, and tmux sessions that keep running.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="tabs" role="navigation" aria-label="Guides"><div>
+  <a href="index.html">Agentic workflows</a>
+  <a href="terminal.html" aria-current="page">Terminal</a>
+  <a href="python.html">Python</a>
+  <a href="vscode.html">VS Code</a>
+</div></div>
+<div class="layout">
+<nav aria-label="Steps">
+  <p>Set up, in order</p>
+  <ol>
+    <li><a href="#terminal-app"><span class="n">1</span>A terminal app</a></li>
+    <li><a href="#wsl"><span class="n">2</span>Linux on Windows</a></li>
+    <li><a href="#tmux"><span class="n">3</span>tmux</a></li>
+  </ol>
+  <p>Reference</p>
+  <ul>
+    <li><a href="#tmux-commands">Common tmux commands</a></li>
+    <li><a href="#help">When something fails</a></li>
+    <li><a href="python.html">Next: Python</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="col">
+<header>
+  <h1>Terminal Setup</h1>
+  <p class="lede">The terminal, or command line interface (CLI), is where you type commands. Python, VS Code, clusters and coding agents all start from here, and on Windows it should be a Linux shell.</p>
+  <p class="checked">Commands checked against official documentation on 1 December 2026.</p>
+  <div class="route">
+    <a href="#terminal-app"><strong>On Windows</strong>Do all three steps.</a>
+    <a href="#terminal-app"><strong>On a Mac or Linux</strong>Step 1, then skip to step 3.</a>
+  </div>
+</header>
+
+<section id="terminal-app">
+  <h2><span class="n">1</span>A terminal app</h2>
+  <p class="why">One window with tabs for every shell you use: PowerShell, Linux, a cluster over SSH.</p>
+  <h3>Windows: Windows Terminal</h3>
+  <p>Search the Start menu for <strong>Terminal</strong>. If Windows Terminal is not there, install it from the Microsoft Store; without Store access, use the builds on its <a href="https://github.com/microsoft/terminal/releases">GitHub releases page</a>. New tabs open from the ˅ menu next to the + tab.</p>
+  <h3>Mac or Linux</h3>
+  <p>Use the terminal that comes with the system: on a Mac, <strong>Terminal</strong> in Applications › Utilities (or Cmd+Space, then type Terminal); on Linux, your desktop's terminal.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>whoami</code></pre></div>
+    <p>Expected: your user name on this computer.</p>
+  </div></div>
+</section>
+
+<section id="wsl">
+  <h2><span class="n">2</span><span>Linux on Windows: WSL and Rocky Linux 10</span></h2>
+  <p><span class="tag">Windows only</span></p>
+  <p class="why">Claude Code, tmux and nvm work best in Linux. WSL runs a real Linux system inside Windows; Rocky Linux is the same family as most university clusters.</p>
+
+  <h3>a. Turn on WSL (administrator, once)</h3>
+  <p>Right-click <strong>Windows PowerShell</strong>, choose <strong>Run as administrator</strong>, then run the command below and restart the computer. Needs Windows 10 version 2004 (build 19041) or later, or Windows 11.</p>
+  <div class="cmd"><span class="label">PowerShell, as administrator</span><button class="copy" type="button">Copy</button><pre><code>wsl --install --no-distribution</code></pre></div>
+  <p class="note">WSL already installed? Run <code>wsl --update</code> instead; the install-from-file step below needs a recent WSL.</p>
+
+  <h3>b. Download the Rocky Linux 10 image</h3>
+  <p>Download <a href="https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-WSL-Base.latest.x86_64.wsl">Rocky-10-WSL-Base.latest.x86_64.wsl</a> into your Downloads folder. On an ARM laptop (for example Snapdragon), use the <a href="https://dl.rockylinux.org/pub/rocky/10/images/aarch64/Rocky-10-WSL-Base.latest.aarch64.wsl">aarch64 image</a> and change the file name below to match.</p>
+
+  <h3>c. Install it</h3>
+  <p>In Windows Terminal, in an ordinary PowerShell tab (no administrator needed):</p>
+  <div class="cmd"><span class="label">PowerShell</span><button class="copy" type="button">Copy</button><pre><code>cd $HOME\Downloads
+wsl --install --from-file .\Rocky-10-WSL-Base.latest.x86_64.wsl --name rocky10
+wsl -d rocky10</code></pre></div>
+  <p>The last command opens a Linux shell. If the prompt ends in <code>#</code>, you are <code>root</code>; continue with step d.</p>
+
+  <h3>d. Create your user and install the basics</h3>
+  <p>If the image asked you for a user name, or the prompt ends in <code>$</code>, you already have a user: run <code>sudo dnf install -y tmux git tar which</code> and go straight to the check below.</p>
+  <p>Otherwise, first type this line with the user name you want in place of <code>yourname</code>:</p>
+  <div class="cmd"><span class="label">Rocky Linux, as root: edit before running</span><pre><code>NEWUSER=yourname</code></pre></div>
+  <p>Then paste these four lines. The last one, <code>passwd</code>, asks you to type a password twice.</p>
+  <div class="cmd"><span class="label">Rocky Linux, as root</span><button class="copy" type="button">Copy</button><pre><code>dnf install -y sudo passwd shadow-utils tmux git tar which
+useradd -m -G wheel "$NEWUSER"
+printf '\n[user]\ndefault=%s\n' "$NEWUSER" &gt;&gt; /etc/wsl.conf
+passwd "$NEWUSER"</code></pre></div>
+  <p>Type <code>exit</code>, then restart the Linux system so it logs you in as the new user:</p>
+  <div class="cmd"><span class="label">PowerShell</span><button class="copy" type="button">Copy</button><pre><code>wsl --terminate rocky10
+wsl -d rocky10</code></pre></div>
+
+  <p>Windows Terminal now lists <strong>rocky10</strong> in the ˅ menu next to the + tab. To open Rocky Linux in every new tab (Ctrl+Shift+T), choose it in <strong>Settings › Startup › Default profile</strong>.</p>
+
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> In the Rocky shell:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>whoami; cat /etc/rocky-release; sudo true &amp;&amp; echo sudo works</code></pre></div>
+    <p>Expected: your user name, <code>Rocky Linux release 10.x</code>, and <code>sudo works</code> after your password.</p>
+  </div></div>
+</section>
+
+<section id="tmux">
+  <h2><span class="n">3</span>tmux: sessions that keep running</h2>
+  <p class="why">An agent can work for an hour. tmux keeps its session alive when you close the window or lose the connection, and lets you run one agent per session.</p>
+  <p>On Rocky Linux, step 2 already installed it. On a Mac, use <code>brew install tmux</code>.</p>
+  <div class="cmd"><span class="label">Reference: type these one at a time</span><pre><code>tmux new -s alice     <span class="c"># start a session called alice</span>
+                      <span class="c"># Ctrl-b, then d: detach (it keeps running)</span>
+tmux new -s bob       <span class="c"># a second session for a second agent</span>
+tmux ls               <span class="c"># list sessions</span>
+tmux a -t alice       <span class="c"># attach to alice again</span></code></pre></div>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>tmux -V</code></pre></div>
+    <p>Expected: <code>tmux 3.</code> followed by a version number.</p>
+  </div></div>
+</section>
+
+<section id="tmux-commands">
+  <h2>Common tmux commands</h2>
+  <p class="why">Inside tmux, every shortcut starts with the prefix <strong>Ctrl+b</strong>: press Ctrl and b together, let go, then press the key. <strong>Ctrl+b ?</strong> lists them all.</p>
+  <table>
+    <thead><tr><th>To do this</th><th>Press or type</th></tr></thead>
+    <tbody>
+      <tr><td>Detach: leave the session running and get your shell back</td><td><code>Ctrl+b d</code></td></tr>
+      <tr><td>Reattach later, also after logging in again</td><td><code>tmux a -t name</code>, or <code>tmux a</code> for the last one</td></tr>
+      <tr><td>See all sessions and switch between them</td><td><code>Ctrl+b s</code>, arrows, Enter</td></tr>
+      <tr><td>Scroll back through output</td><td><code>Ctrl+b [</code>, then arrows or PgUp/PgDn; <code>q</code> to stop</td></tr>
+      <tr><td>Copy text to the clipboard</td><td>Hold <strong>Shift</strong> while selecting with the mouse, then copy as usual (see the note below)</td></tr>
+      <tr><td>Split the window side by side</td><td><code>Ctrl+b %</code></td></tr>
+      <tr><td>Split the window top and bottom</td><td><code>Ctrl+b "</code></td></tr>
+      <tr><td>Move to another pane</td><td><code>Ctrl+b</code> then an arrow key</td></tr>
+      <tr><td>Make one pane full-screen, and back</td><td><code>Ctrl+b z</code></td></tr>
+      <tr><td>Open a new window (a tab inside tmux)</td><td><code>Ctrl+b c</code></td></tr>
+      <tr><td>Next or previous window; window by number</td><td><code>Ctrl+b n</code>, <code>Ctrl+b p</code>; <code>Ctrl+b 0</code> to <code>9</code></td></tr>
+      <tr><td>Rename the current window</td><td><code>Ctrl+b ,</code></td></tr>
+      <tr><td>Close a pane or window</td><td>Type <code>exit</code> in it (or <code>Ctrl+b x</code>, then <code>y</code>)</td></tr>
+      <tr><td>End a whole session</td><td><code>tmux kill-session -t name</code></td></tr>
+      <tr><td>Type a tmux command, such as <code>split-window -h</code></td><td><code>Ctrl+b :</code></td></tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>Copying.</strong> Shift makes the terminal, not tmux, handle the mouse; it matters once mouse mode (below) is on. On a Mac, Terminal uses its own setting instead: turn off <strong>View › Allow Mouse Reporting</strong> while you select. With panes side by side the terminal selects across them, so press <code>Ctrl+b z</code> first to make the pane full-screen. <code>Ctrl+b ]</code> pastes tmux's own copy buffer, not the system clipboard.</p>
+  <h3>Optional: mouse and longer scrollback</h3>
+  <p>Put these two lines in <code>~/.tmux.conf</code>. They apply to new tmux servers; to load them into a running one, type <code>tmux source-file ~/.tmux.conf</code>.</p>
+  <div class="cmd"><span class="label">~/.tmux.conf</span><button class="copy" type="button">Copy</button><pre><code>set -g mouse on            <span class="c"># scroll with the wheel, click a pane to select it, drag borders to resize</span>
+set -g history-limit 50000 <span class="c"># keep 50,000 lines of scrollback instead of 2,000</span></code></pre></div>
+</section>
+
+<section id="help">
+  <h2>When something fails</h2>
+  <table>
+    <thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>No <strong>rocky10</strong> in Windows Terminal's ˅ menu</td><td>Windows Terminal was open while Rocky Linux was installed</td><td>Close every Windows Terminal window and open it again.</td></tr>
+      <tr><td><code>wsl --install</code> says it needs elevation, or access is denied</td><td>PowerShell is not running as administrator</td><td>Right-click PowerShell, choose Run as administrator, run it again. On a university-managed laptop, ask IT.</td></tr>
+      <tr><td>Error 0x80370102, or a message that virtualization is not enabled</td><td>Hardware virtualization is off in the computer's firmware</td><td>Task Manager, Performance, CPU shows "Virtualization". If it says Disabled, turn on Intel VT-x or AMD-V (SVM) in the BIOS/UEFI settings.</td></tr>
+      <tr><td><code>--from-file</code> is not recognized</td><td>WSL is out of date</td><td>Run <code>wsl --update</code>, then try again.</td></tr>
+      <tr><td>Still logged in as root after step 2d</td><td>WSL had not fully stopped</td><td>Run <code>wsl --terminate rocky10</code>, wait a few seconds, start it again.</td></tr>
+      <tr><td>Everything is slow on files in <code>/mnt/c</code></td><td>Reading Windows files from Linux is slow</td><td>Keep projects in your Linux home folder, such as <code>~/projects</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Sources for the commands: Microsoft's Windows Terminal and WSL documentation; the Rocky Linux guide "Import Rocky Linux to WSL".
+</footer>
+</div>
+</main>
+</div>
+<script>
+  document.querySelectorAll(".cmd .copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = btn.parentElement.querySelector("pre").cloneNode(true);
+      code.querySelectorAll(".c").forEach(function (c) { c.remove(); });
+      var text = code.textContent.replace(/[ \t]+$/gm, "").trim();
+      function done() {
+        btn.textContent = "Copied"; btn.classList.add("done");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(function () { fallback(text); });
+      } else { fallback(text); }
+      done();
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+</script>
+</body>
+</html>
