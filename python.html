@@ -10,6 +10,7 @@
 <body>
 <div class="tabs" role="navigation" aria-label="Guides"><div>
   <a href="index.html">Agentic workflows</a>
+  <a href="terminal.html">Terminal</a>
   <a href="python.html" aria-current="page">Python</a>
   <a href="vscode.html">VS Code</a>
 </div></div>
@@ -35,8 +36,8 @@
 <header>
   <h1>Python with uv: setup</h1>
   <p class="lede">One tool, <code>uv</code>, installs Python and the packages each project needs, without administrator rights. Every project gets its own environment and a lock file, so you and your labmates can recreate it exactly, on a laptop or on a cluster.</p>
-  <p class="checked">uv 0.13.10 commands executed on Linux (x86_64) on 1 December 2026; <code>module load</code> and MPI builds checked against documentation only; not executed on Windows or Mac.</p>
-  <p class="note">On Windows, run everything on this page in the Linux shell from <a href="index.html#wsl">step 1 of the agentic guide</a>, not in PowerShell.</p>
+  <p class="checked">commands checked against documentation on 1 December 2026. </p>
+  <p class="note">On Windows, run everything on this page in the Linux shell from <a href="terminal.html#wsl">step 2 of the Terminal tab</a>, not in PowerShell.</p>
 </header>
 
 <section id="install-uv">
@@ -105,7 +106,7 @@ print(f"{len(temp)} days; warmest month {np.argmax(means) + 1}, coldest {np.argm
 <section id="reproduce">
   <h2><span class="n">4</span>Share and reproduce</h2>
   <p class="why"><code>uv init</code> already made the folder a git repository. Commit the project files, and anyone can rebuild the same environment.</p>
-  <p class="note">This needs git installed (<a href="index.html#wsl">step 1 of the agentic guide</a>; on a Mac, <code>git --version</code> offers to install it) and your name and email set once (<a href="index.html#project-folder">step 5</a>).</p>
+  <p class="note">This needs git installed (<a href="terminal.html#wsl">step 2 of the Terminal tab</a>; on a Mac, <code>git --version</code> offers to install it) and your name and email set once (<a href="index.html#project-folder">step 4 of the agentic guide</a>).</p>
   <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>git add -A
 git commit -m "Start temps project"</code></pre></div>
   <p>On another computer, or for a labmate, after <code>git clone</code>:</p>
@@ -149,7 +150,7 @@ uv sync --locked</code></pre></div>
       <tr><td><code>ModuleNotFoundError: No module named 'numpy'</code></td><td>The script ran with a Python outside the project's environment</td><td>Use <code>uv run plot.py</code>. In VS Code, <a href="vscode.html#python-ext">select the <code>.venv</code> interpreter</a>.</td></tr>
       <tr><td><code>uv init</code> made a <code>src/</code> folder</td><td><code>--no-package</code> was left out</td><td>Fine for a library you will publish. For scripts, delete the folder and run step 3 again.</td></tr>
       <tr><td><em>The lockfile at uv.lock needs to be updated, but --locked was provided</em></td><td><code>pyproject.toml</code> was edited by hand</td><td>Run <code>uv lock</code>, then commit both files.</td></tr>
-      <tr><td><code>git commit</code> says <em>Please tell me who you are</em>, or <code>git add</code> says <em>not a git repository</em></td><td>git has no name and email yet, or was not installed when <code>uv init</code> ran</td><td>Set them as in <a href="index.html#project-folder">step 5 of the agentic guide</a>; in a folder without <code>.git</code>, run <code>git init</code> first.</td></tr>
+      <tr><td><code>git commit</code> says <em>Please tell me who you are</em>, or <code>git add</code> says <em>not a git repository</em></td><td>git has no name and email yet, or was not installed when <code>uv init</code> ran</td><td>Set them as in <a href="index.html#project-folder">step 4 of the agentic guide</a>; in a folder without <code>.git</code>, run <code>git init</code> first.</td></tr>
       <tr><td><em>incompatible with the project's Python requirement</em></td><td><code>requires-python</code> is newer than the cluster's Python</td><td>Lower it in <code>pyproject.toml</code>, run <code>uv lock</code>, commit.</td></tr>
       <tr><td><em>No interpreter found … Python downloads are set to 'never'</em></td><td>The Python module is not loaded, or <code>UV_PYTHON</code> is not set</td><td>Run the <code>module load</code> and <code>export</code> lines from step 5.</td></tr>
       <tr><td>Disk quota exceeded in your home folder</td><td>The uv cache is in <code>~/.cache/uv</code></td><td>Set <code>UV_CACHE_DIR</code> as in step 5. <code>uv cache prune</code> removes entries no project uses.</td></tr>

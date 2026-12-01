@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agentic research workflows: setup and examples</title>
-<meta name="description" content="Companion page to the talk 'A practitioner's toolbox for agentic research workflows': setup steps for WSL and Rocky Linux, tmux, nvm, Claude Code and plugins, plus the five examples.">
+<title>Agentic Research Workflow Basics</title>
+<meta name="description" content="Companion page to the talk 'A practitioner's path to agentic research workflows': setup instructions and some examples.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="tabs" role="navigation" aria-label="Guides"><div>
   <a href="index.html" aria-current="page">Agentic workflows</a>
+  <a href="terminal.html">Terminal</a>
   <a href="python.html">Python</a>
   <a href="vscode.html">VS Code</a>
 </div></div>
@@ -17,13 +18,12 @@
 <nav aria-label="Steps">
   <p>Set up, in order</p>
   <ol>
-    <li><a href="#wsl"><span class="n">1</span>Linux on Windows</a></li>
-    <li><a href="#tmux"><span class="n">2</span>tmux</a></li>
-    <li><a href="#nvm"><span class="n">3</span>Node with nvm</a></li>
-    <li><a href="#claude-code"><span class="n">4</span>Claude Code</a></li>
-    <li><a href="#project-folder"><span class="n">5</span>Your project folder</a></li>
-    <li><a href="#plugins"><span class="n">6</span>Plugins</a></li>
-    <li><a href="#first-workflow"><span class="n">7</span>A first workflow</a></li>
+    <li><a href="#terminal"><span class="n">1</span>A terminal (CLI)</a></li>
+    <li><a href="#nvm"><span class="n">2</span>Node with nvm</a></li>
+    <li><a href="#claude-code"><span class="n">3</span>Claude Code</a></li>
+    <li><a href="#project-folder"><span class="n">4</span>Your project folder</a></li>
+    <li><a href="#plugins"><span class="n">5</span>Plugins</a></li>
+    <li><a href="#first-workflow"><span class="n">6</span>A first workflow</a></li>
   </ol>
   <p>Reference</p>
   <ul>
@@ -37,63 +37,17 @@
 <div class="col">
 <header>
   <h1>Agentic research workflows: setup and examples</h1>
-  <p class="lede">Companion page to the talk <em>A practitioner's toolbox for agentic research workflows</em>. Follow steps 1 to 7 once; after that, each research project starts at step 5.</p>
-  <p class="checked">Commands checked against official documentation on 29 November 2026; not executed on Windows.</p>
-  <div class="route">
-    <a href="#wsl"><strong>On Windows</strong>Start at step 1: Linux inside Windows.</a>
-    <a href="#tmux"><strong>On a Mac or Linux</strong>Skip to step 2.</a>
-  </div>
+  <p class="lede">Companion page to the talk <em>A practitioner's path to agentic research workflows</em>.
+  Follow steps 1 to 3 once, then each research project starts at step 4.
+  </p>
+  <p class="checked">Commands checked against official documentation on 1 December 2026.</p>
 </header>
 
-<section id="wsl">
-  <h2><span class="n">1</span><span>Linux on Windows: WSL and Rocky Linux 10</span></h2>
-  <p><span class="tag">Windows only</span></p>
-  <p class="why">Claude Code, tmux and nvm work best in Linux. WSL runs a real Linux system inside Windows; Rocky Linux is the same family as most university clusters.</p>
-
-  <h3>a. Turn on WSL (administrator, once)</h3>
-  <p>Right-click <strong>Windows PowerShell</strong>, choose <strong>Run as administrator</strong>, then run the command below and restart the computer. Needs Windows 10 version 2004 (build 19041) or later, or Windows 11.</p>
-  <div class="cmd"><span class="label">PowerShell, as administrator</span><button class="copy" type="button">Copy</button><pre><code>wsl --install --no-distribution</code></pre></div>
-  <p class="note">WSL already installed? Run <code>wsl --update</code> instead; the install-from-file step below needs a recent WSL.</p>
-
-  <h3>b. Download the Rocky Linux 10 image</h3>
-  <p>Download <a href="https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-WSL-Base.latest.x86_64.wsl">Rocky-10-WSL-Base.latest.x86_64.wsl</a> into your Downloads folder. On an ARM laptop (for example Snapdragon), use the <a href="https://dl.rockylinux.org/pub/rocky/10/images/aarch64/Rocky-10-WSL-Base.latest.aarch64.wsl">aarch64 image</a> and change the file name below to match.</p>
-
-  <h3>c. Install it</h3>
-  <p>In an ordinary PowerShell window (no administrator needed):</p>
-  <div class="cmd"><span class="label">PowerShell</span><button class="copy" type="button">Copy</button><pre><code>cd $HOME\Downloads
-wsl --install --from-file .\Rocky-10-WSL-Base.latest.x86_64.wsl --name rocky10
-wsl -d rocky10</code></pre></div>
-  <p>The last command opens a Linux shell. If the prompt ends in <code>#</code>, you are <code>root</code>; continue with step d.</p>
-
-  <h3>d. Create your user and install the basics</h3>
-  <p>If the image asked you for a user name, or the prompt ends in <code>$</code>, you already have a user: run <code>sudo dnf install -y tmux git tar which</code> and go straight to the check below.</p>
-  <p>Otherwise, first type this line with the user name you want in place of <code>yourname</code>:</p>
-  <div class="cmd"><span class="label">Rocky Linux, as root: edit before running</span><pre><code>NEWUSER=yourname</code></pre></div>
-  <p>Then paste these four lines. The last one, <code>passwd</code>, asks you to type a password twice.</p>
-  <div class="cmd"><span class="label">Rocky Linux, as root</span><button class="copy" type="button">Copy</button><pre><code>dnf install -y sudo passwd shadow-utils tmux git tar which
-useradd -m -G wheel "$NEWUSER"
-printf '\n[user]\ndefault=%s\n' "$NEWUSER" &gt;&gt; /etc/wsl.conf
-passwd "$NEWUSER"</code></pre></div>
-  <p>Type <code>exit</code>, then restart the Linux system so it logs you in as the new user:</p>
-  <div class="cmd"><span class="label">PowerShell</span><button class="copy" type="button">Copy</button><pre><code>wsl --terminate rocky10
-wsl -d rocky10</code></pre></div>
-
-  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
-    <p><strong>Check.</strong> In the Rocky shell:</p>
-    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>whoami; cat /etc/rocky-release; sudo true &amp;&amp; echo sudo works</code></pre></div>
-    <p>Expected: your user name, <code>Rocky Linux release 10.x</code>, and <code>sudo works</code> after your password.</p>
-  </div></div>
-</section>
-
-<section id="tmux">
-  <h2><span class="n">2</span>tmux: sessions that keep running</h2>
-  <p class="why">An agent can work for an hour. tmux keeps its session alive when you close the window or lose the connection, and lets you run one agent per session.</p>
-  <p>On Rocky Linux, step 1 already installed it. On a Mac, use <code>brew install tmux</code>.</p>
-  <div class="cmd"><span class="label">Reference: type these one at a time</span><pre><code>tmux new -s alice     <span class="c"># start a session called alice</span>
-                      <span class="c"># Ctrl-b, then d: detach (it keeps running)</span>
-tmux new -s bob       <span class="c"># a second session for a second agent</span>
-tmux ls               <span class="c"># list sessions</span>
-tmux a -t alice       <span class="c"># attach to alice again</span></code></pre></div>
+<section id="terminal">
+  <span id="wsl"></span><span id="tmux"></span>
+  <h2><span class="n">1</span>Set up a terminal / command line interface (CLI)</h2>
+  <p class="why">Everything on this page runs in a Linux or Unix terminal with tmux installed. tmux keeps an agent running when you close the window.</p>
+  <p>No such terminal yet, or no tmux? Set them up by following instructions on the <a href="terminal.html">Terminal tab</a> (on Windows, that includes Linux inside Windows), then come back here.</p>
   <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
     <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>tmux -V</code></pre></div>
     <p>Expected: <code>tmux 3.</code> followed by a version number.</p>
@@ -101,7 +55,7 @@ tmux a -t alice       <span class="c"># attach to alice again</span></code></pre
 </section>
 
 <section id="nvm">
-  <h2><span class="n">3</span>Node with nvm</h2>
+  <h2><span class="n">2</span>Node with nvm</h2>
   <p class="why">Codex CLI, the oh-my-claudecode command line and many MCP servers are Node programs. nvm installs Node in your home folder, without administrator rights, and switches versions per project.</p>
   <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
 source ~/.bashrc
@@ -115,7 +69,7 @@ nvm use --lts</code></pre></div>
 </section>
 
 <section id="claude-code">
-  <h2><span class="n">4</span>Claude Code</h2>
+  <h2><span class="n">3</span>Claude Code</h2>
   <p class="why">The agent itself. It needs a Claude Pro, Max, Team or Enterprise plan, or a Claude Console account; the free plan does not include Claude Code.</p>
   <p>Inside Rocky Linux (on Windows, run this in the WSL shell, not in PowerShell):</p>
   <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre></div>
@@ -127,14 +81,14 @@ claude doctor</code></pre></div>
   </div></div>
 
   <h3>Optional: Codex CLI</h3>
-  <p>OpenAI's equivalent. It uses the Node from step 3; never add <code>sudo</code> to <code>npm install -g</code>.</p>
+  <p>OpenAI's equivalent. It uses the Node from step 2; never add <code>sudo</code> to <code>npm install -g</code>.</p>
   <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>npm install -g @openai/codex
 codex            <span class="c"># choose "Sign in with ChatGPT"</span></code></pre></div>
   <p class="note">To share one instruction file between the two, keep your rules in <code>AGENTS.md</code> and put the line <code>@AGENTS.md</code> in <code>CLAUDE.md</code>.</p>
 </section>
 
 <section id="project-folder">
-  <h2><span class="n">5</span>Your project folder: CLAUDE.md, memory/, skills/</h2>
+  <h2><span class="n">4</span>Your project folder: CLAUDE.md, memory/, skills/</h2>
   <p class="why">The agent reads <code>CLAUDE.md</code> at the start of every session; keep it short. Notes go in <code>memory/</code>, procedures you repeat go in <code>.claude/skills/</code>.</p>
   <p>Keep projects inside Linux (for example <code>~/projects</code>), not under <code>/mnt/c</code>; files there are much slower to read from WSL. Download the starter kit (<a href="downloads/starter/CLAUDE.md">CLAUDE.md</a>, <a href="downloads/starter/memory/MEMORY.md">memory/MEMORY.md</a>, <a href="downloads/starter/skills/README.md">skills/README.md</a>) into the project, then:</p>
   <div class="cmd"><span class="label">Once per computer: put in your name and email</span><button class="copy" type="button">Copy</button><pre><code>git config --global user.name "Your Name"
@@ -163,7 +117,7 @@ git commit -m "Start project"</code></pre></div>
 </section>
 
 <section id="plugins">
-  <h2><span class="n">6</span>Plugins: Superpowers and oh-my-claudecode</h2>
+  <h2><span class="n">5</span>Plugins: Superpowers and oh-my-claudecode</h2>
   <p class="why">Both add a structured way to go from a vague request to finished, checked work. Try one at a time; no measured comparison of the two exists.</p>
   <p>Type these inside Claude Code, one block at a time; wait for each to finish before the next.</p>
   <div class="cmd"><span class="label">Superpowers</span><button class="copy" type="button">Copy</button><pre><code>/plugin install superpowers@claude-plugins-official</code></pre></div>
@@ -179,8 +133,8 @@ git commit -m "Start project"</code></pre></div>
 </section>
 
 <section id="first-workflow">
-  <h2><span class="n">7</span>A first workflow, start to finish</h2>
-  <p class="why">Five stages: exposition, brainstorm, plan, execute, then summarize and skillify. Practise on a small, safe dataset first: a year of synthetic daily temperatures, <a href="downloads/examples/data/temperature.csv">temperature.csv</a>. Put it in <code>data/</code> of the project from step 5 and start <code>claude</code> in a tmux session.</p>
+  <h2><span class="n">6</span>A first workflow, start to finish</h2>
+  <p class="why">Five stages: exposition, brainstorm, plan, execute, then summarize and skillify. Practise on a small, safe dataset first: a year of synthetic daily temperatures, <a href="downloads/examples/data/temperature.csv">temperature.csv</a>. Put it in <code>data/</code> of the project from step 4 and start <code>claude</code> in a tmux session.</p>
 
   <div class="stage"><h3>Exposition: tell it what the project is</h3>
   <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>This project holds data/temperature.csv, a year of daily temperatures. Read CLAUDE.md and the data file, then tell me in five lines what the data contains. Do not change anything yet.</code></pre></div></div>
@@ -241,13 +195,9 @@ git commit -m "Start project"</code></pre></div>
   <table>
     <thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead>
     <tbody>
-      <tr><td><code>wsl --install</code> says it needs elevation, or access is denied</td><td>PowerShell is not running as administrator</td><td>Right-click PowerShell, choose Run as administrator, run it again. On a university-managed laptop, ask IT.</td></tr>
-      <tr><td>Error 0x80370102, or a message that virtualization is not enabled</td><td>Hardware virtualization is off in the computer's firmware</td><td>Task Manager, Performance, CPU shows "Virtualization". If it says Disabled, turn on Intel VT-x or AMD-V (SVM) in the BIOS/UEFI settings.</td></tr>
-      <tr><td><code>--from-file</code> is not recognized</td><td>WSL is out of date</td><td>Run <code>wsl --update</code>, then try again.</td></tr>
-      <tr><td>Still logged in as root after step 1d</td><td>WSL had not fully stopped</td><td>Run <code>wsl --terminate rocky10</code>, wait a few seconds, start it again.</td></tr>
       <tr><td><code>nvm: command not found</code></td><td>The shell has not loaded nvm yet</td><td>Open a new terminal, or run <code>source ~/.bashrc</code>.</td></tr>
       <tr><td><code>claude: command not found</code></td><td>The install folder is not on your PATH in this window</td><td>Open a new terminal; then <code>claude doctor</code>.</td></tr>
-      <tr><td><code>EACCES</code> from <code>npm install -g</code></td><td>Using the system Node, or sudo</td><td>Use the Node from step 3 (<code>nvm use --lts</code>); never <code>sudo npm</code>.</td></tr>
+      <tr><td><code>EACCES</code> from <code>npm install -g</code></td><td>Using the system Node, or sudo</td><td>Use the Node from step 2 (<code>nvm use --lts</code>); never <code>sudo npm</code>.</td></tr>
       <tr><td>Sign-in works but Claude Code is not available</td><td>A free Claude plan</td><td>Claude Code needs Pro, Max, Team, Enterprise, or a Console account.</td></tr>
       <tr><td>The agent stopped when the window closed</td><td>It was not in tmux</td><td>Start agents inside <code>tmux new -s name</code>; come back with <code>tmux a -t name</code>.</td></tr>
       <tr><td>Everything is slow on files in <code>/mnt/c</code></td><td>Reading Windows files from Linux is slow</td><td>Keep projects in your Linux home folder, such as <code>~/projects</code>.</td></tr>
