@@ -26,6 +26,7 @@ Start a **new** `claude` session (so run 1 is not in its context) and paste the 
 
 | Check | Run 1 | Run 2 |
 |---|---|---|
+| Temperatures shown in °C (the data are in °F) | | |
 | Axis labels have units | | |
 | Each monthly mean states N | | |
 | Each mean has an uncertainty | | |

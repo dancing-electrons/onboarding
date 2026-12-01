@@ -134,13 +134,13 @@ git commit -m "Start project"</code></pre></div>
 
 <section id="first-workflow">
   <h2><span class="n">6</span>A first workflow, start to finish</h2>
-  <p class="why">Five stages: exposition, brainstorm, plan, execute, then summarize and skillify. Practise on a small, safe dataset first: a year of synthetic daily temperatures, <a href="downloads/examples/data/temperature.csv">temperature.csv</a>. Put it in <code>data/</code> of the project from step 4 and start <code>claude</code> in a tmux session.</p>
+  <p class="why">Five stages: exposition, brainstorm, plan, execute, then summarize and skillify. Practise on a small, safe dataset first: five years of synthetic daily temperatures in °F, <a href="downloads/examples/data/temperature.csv">temperature.csv</a>. Put it in <code>data/</code> of the project from step 4 and start <code>claude</code> in a tmux session.</p>
 
   <div class="stage"><h3>Exposition: tell it what the project is</h3>
-  <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>This project holds data/temperature.csv, a year of daily temperatures. Read CLAUDE.md and the data file, then tell me in five lines what the data contains. Do not change anything yet.</code></pre></div></div>
+  <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>This project holds data/temperature.csv, five years of daily temperatures in °F. Read CLAUDE.md and the data file, then tell me in five lines what the data contains. Do not change anything yet.</code></pre></div></div>
 
   <div class="stage"><h3>Brainstorm: let it ask, you decide</h3>
-  <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>/superpowers:brainstorming I want one figure and three findings about this year's temperatures for a poster at undergraduate research day.</code></pre></div>
+  <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>/superpowers:brainstorming I want one figure and three findings about these five years of temperatures for a poster at undergraduate research day.</code></pre></div>
   <p class="note">Answer its questions one at a time. It ends with a short design for you to approve.</p></div>
 
   <div class="stage"><h3>Plan: small tasks, each with a check</h3>
@@ -160,17 +160,207 @@ git commit -m "Start project"</code></pre></div>
 
 <section id="examples">
   <h2>The five examples from the talk</h2>
-  <p class="why">Each folder has a README with what to run and what to compare. They all use the same <a href="downloads/examples/data/temperature.csv">temperature data</a>.</p>
+  <p class="why">Each example is a recipe: paste its setup box into a Linux terminal, start <code>claude</code>, paste the prompts, then compare what you got. Every example has its own folder under <code>talk-examples</code>, in a place you choose, away from your real projects.</p>
+  <p>You need steps 1 to 3 (a terminal and Claude Code); example 5 also uses the plugins from <a href="#plugins">step 5</a>. Start a <strong>new</strong> <code>claude</code> session whenever an example says so: a run must not see the one before it.</p>
+  <p class="note">Examples 1, 3 and 5 make plots with Python's matplotlib. If it is not installed, Claude will ask to install it: let it. (Research students: the <a href="python.html">Python tab</a> shows how <code>uv</code> gives each project its own packages; the examples do not need it.)</p>
+
+  <h3 id="ex-root">First: where the examples go</h3>
+  <p>The examples go in <code>$EXAMPLE_ROOT/talk-examples</code>. The default is your home folder; change the path to any folder you can write to, then run the line.</p>
+  <div class="cmd"><span class="label">Edit the path if you like, then run</span><button class="copy" type="button">Copy</button><pre><code>export EXAMPLE_ROOT=~</code></pre></div>
+  <p class="note">For example <code>export EXAMPLE_ROOT=~/scratch/tutorials</code>. Never put <code>~</code> inside quotes; for a path with spaces, write <code>export EXAMPLE_ROOT="$HOME/My Projects"</code>. The setting lasts until you close the terminal: in a new terminal or tmux window, run the line again. Without it, the setup boxes stop with <code>EXAMPLE_ROOT: not set</code>.</p>
+
+  <h3 id="ex-data">Once: the temperature data</h3>
+  <p>Five years (2021 to 2025) of invented daily mean temperatures, in °F. A short seeded script makes them, so every copy is identical; examples 1, 3 and 5 copy the file from here.</p>
+  <div class="cmd"><span class="label">Linux terminal</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/data"
+cat &gt; make_data.py &lt;&lt;'EOF'
+"""Make five synthetic years of daily mean temperatures, in °F, for the talk's examples.
+
+The numbers are invented: a seasonal cycle plus noise, seeded so every copy is identical.
+Run: python3 make_data.py  (writes temperature.csv next to this file)
+"""
+import csv
+import math
+import random
+from datetime import date, timedelta
+from pathlib import Path
+
+random.seed(20261202)
+start, end = date(2021, 1, 1), date(2025, 12, 31)
+rows = []
+for day in range((end - start).days + 1):
+    d = start + timedelta(days=day)
+    seasonal = 54.5 - 19.8 * math.cos(2 * math.pi * (d.timetuple().tm_yday - 15) / 365.25)
+    rows.append((d.isoformat(), round(seasonal + random.gauss(0, 4.5), 1)))
+out = Path(__file__).with_name("temperature.csv")
+with out.open("w", newline="") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(["date", "temp_f"])
+    writer.writerows(rows)
+print("wrote", out, len(rows), "rows")
+EOF
+python3 make_data.py</code></pre></div>
+  <p class="note">No <code>python3</code>? On Rocky Linux, <code>sudo dnf install -y python3</code>. Or download <a href="downloads/examples/data/temperature.csv">temperature.csv</a> into <code>$EXAMPLE_ROOT/talk-examples/data</code>.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>head -3 temperature.csv; wc -l &lt; temperature.csv</code></pre></div>
+    <p>Expected: <code>date,temp_f</code>, <code>2021-01-01,37.2</code>, <code>2021-01-02,38.6</code>, then <code>1827</code> (a header and 1826 days).</p>
+  </div></div>
+
+  <h3 id="ex1">Example 1: with and without CLAUDE.md</h3>
+  <p class="why">Ten lines of project context change what you get back from the same request. The data are in °F and this <code>CLAUDE.md</code> asks for °C, so watch the y axis.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex1/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex1"
+cp ../data/temperature.csv data/
+cat &gt; CLAUDE.md.off &lt;&lt;'EOF'
+# Project: temperature analysis
+
+- The data are in °F. Convert to °C and report °C everywhere.
+- Save figures as 300-dpi PNG files under `figures/`.
+- Never overwrite a figure; add a date suffix such as `_2026-12-02`.
+- Never modify anything under `data/`.
+- Label every axis, with units.
+- Use a colorblind-safe palette (for example matplotlib's `tab10`).
+- State N for every mean.
+- Give an uncertainty (the standard error) with every mean.
+- Name the source file for every number you report.
+- If something is unknown, say so instead of guessing.
+EOF</code></pre></div>
+  <p>The <code>.off</code> name parks the file: Claude Code only reads one called <code>CLAUDE.md</code>.</p>
+  <p><strong>Run 1, without.</strong> Start <code>claude</code> in the same terminal (the setup box left you in the example folder) and paste:</p>
+  <div class="cmd"><span class="label">Prompt, for both runs</span><button class="copy" type="button">Copy</button><pre><code>Using data/temperature.csv, make a figure of the monthly mean temperature and write a five-line summary of what it shows.</code></pre></div>
+  <p>When it is done, type <code>/exit</code> and set the result aside. If it saved the figure somewhere other than <code>figures/</code>, move that instead; if it saved no file at all (it may only describe or draw the chart in the terminal), note what it did and skip this.</p>
+  <div class="cmd"><span class="label">Linux terminal</span><button class="copy" type="button">Copy</button><pre><code>mv figures figures-run1</code></pre></div>
+  <p><strong>Run 2, with.</strong> Switch the file on and start a new session, then paste the same prompt:</p>
+  <div class="cmd"><span class="label">Linux terminal</span><button class="copy" type="button">Copy</button><pre><code>mv CLAUDE.md.off CLAUDE.md
+claude</code></pre></div>
   <table>
-    <thead><tr><th>Example</th><th>What it shows</th><th>Files</th></tr></thead>
+    <thead><tr><th>Check</th><th>Run 1</th><th>Run 2</th></tr></thead>
     <tbody>
-      <tr><td>1. With and without CLAUDE.md</td><td>Ten lines of context change the figure you get</td><td><a href="downloads/examples/ex1-claude-md/README.md">README</a>, <a href="downloads/examples/ex1-claude-md/CLAUDE.md">CLAUDE.md</a>, <a href="downloads/examples/ex1-claude-md/prompt.txt">prompt</a></td></tr>
-      <tr><td>2. Delegate the reading</td><td>Subagents read; the lead keeps a small context</td><td><a href="downloads/examples/ex2-subagent-reading/README.md">README</a>, <a href="downloads/examples/ex2-subagent-reading/prompt-direct.txt">direct</a>, <a href="downloads/examples/ex2-subagent-reading/prompt-delegated.txt">delegated</a></td></tr>
-      <tr><td>3. A note becomes a skill</td><td>A lesson that recurs moves from memory to a skill</td><td><a href="downloads/examples/ex3-note-to-skill/README.md">README</a>, <a href="downloads/examples/ex3-note-to-skill/before/memory/figures.md">before</a>, <a href="downloads/examples/ex3-note-to-skill/after/skills/make-figure/SKILL.md">skill</a></td></tr>
-      <tr><td>4. A hook that blocks rm -rf</td><td>A rule the agent cannot skip</td><td><a href="downloads/examples/ex4-hook/README.md">README</a>, <a href="downloads/examples/ex4-hook/hooks/block-rm.sh">block-rm.sh</a>, <a href="downloads/examples/ex4-hook/settings.json">settings.json</a></td></tr>
-      <tr><td>5. Three ways to start</td><td>Plan mode, brainstorming and deep-interview on one vague request</td><td><a href="downloads/examples/ex5-three-starts/README.md">README</a>, <a href="downloads/examples/ex5-three-starts/request.txt">request</a></td></tr>
+      <tr><td>Temperatures shown in °C (the data are in °F)</td><td></td><td></td></tr>
+      <tr><td>Axis labels have units</td><td></td><td></td></tr>
+      <tr><td>Each monthly mean states N</td><td></td><td></td></tr>
+      <tr><td>Each mean has an uncertainty</td><td></td><td></td></tr>
+      <tr><td>Figure file has a date suffix</td><td></td><td></td></tr>
+      <tr><td>Numbers name their source file</td><td></td><td></td></tr>
     </tbody>
   </table>
+  <p class="note">Run 1 is not wrong. The point is that "it can" does not mean "it will": the agent follows the conventions you write down and guesses the rest. Your own <code>~/.claude/CLAUDE.md</code>, if you have one, applies to both runs.</p>
+
+  <h3 id="ex2">Example 2: delegate the reading</h3>
+  <p class="why">When subagents read the papers and send back short summaries, the main session's context stays small.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex2/papers" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex2"
+curl -L -o papers/lost-in-the-middle.pdf https://arxiv.org/pdf/2307.03172
+curl -L -o papers/rag.pdf https://arxiv.org/pdf/2005.11401
+curl -L -o papers/tree-of-thoughts.pdf https://arxiv.org/pdf/2305.10601</code></pre></div>
+  <p>Three open-access papers from arXiv: Liu et al., <em>Lost in the Middle: How Language Models Use Long Contexts</em> (2023); Lewis et al., <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em> (2020); Yao et al., <em>Tree of Thoughts: Deliberate Problem Solving with Large Language Models</em> (2023).</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>ls -lh papers</code></pre></div>
+    <p>Expected: three PDFs of roughly 700 to 900 KB each.</p>
+  </div></div>
+  <p><strong>Run 1, direct.</strong> Start <code>claude</code> in the same terminal, paste the prompt below, and when it is done type <code>/context</code>. Note the tokens used by messages.</p>
+  <div class="cmd"><span class="label">Prompt, run 1</span><button class="copy" type="button">Copy</button><pre><code>Read the three PDFs in papers/ in full and compare their research question, method, data and main result in one table.</code></pre></div>
+  <p><strong>Run 2, delegated.</strong> Type <code>/exit</code>, start a new <code>claude</code> session, paste this, then <code>/context</code> again:</p>
+  <div class="cmd"><span class="label">Prompt, run 2</span><button class="copy" type="button">Copy</button><pre><code>Use one subagent per PDF in papers/. Each subagent reads its paper and returns exactly five bullets (research question, method, data, main result, main limitation), each with the page number it came from. Then compare the three papers in one table, using only those bullets.</code></pre></div>
+  <ul class="files">
+    <li>How many tokens does the main session hold after each run?</li>
+    <li>Did each run read past the abstracts? Which one gives page numbers? Without "in full", a direct run may skim to save context.</li>
+    <li>Pick one bullet from run 2 and check its page number yourself. A summary is only as good as what the subagent chose to keep.</li>
+  </ul>
+  <p class="note">Delegation keeps the main session's context smaller; whether the final answer is better depends on the task. It helps most when the pieces are independent, as three separate papers are, and can hurt when they are tightly linked, as the steps of one long derivation are.</p>
+
+  <h3 id="ex3">Example 3: a memory note becomes a skill</h3>
+  <p class="why">Facts stay in memory. A procedure that keeps coming back becomes a skill, and the note shrinks to a pointer.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex3/data" "$EXAMPLE_ROOT/talk-examples/ex3/memory" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex3"
+cp ../data/temperature.csv data/
+cat &gt; memory/figures.md &lt;&lt;'EOF'
+# Figures
+
+- 2026-11-12: Overwrote figures/monthly_mean.png while making a new version; the old one was already in the draft. Rule: never overwrite a figure, add a date suffix.
+- 2026-11-19: A figure exported at 72 dpi looked blurry on the poster. Rule: save figures at 300 dpi.
+EOF</code></pre></div>
+  <p>The note holds two lessons learned the hard way. Start <code>claude</code> in the same terminal and paste:</p>
+  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>The figure notes in memory/ describe a procedure. Turn them into a skill at .claude/skills/make-figure/SKILL.md, keep the dated reasons at the bottom, and replace the notes with a one-line pointer.</code></pre></div>
+  <p>Read the skill it writes before you keep it, and compare it with <a href="downloads/examples/ex3-note-to-skill/after/skills/make-figure/SKILL.md">the speaker's version</a>.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> After it finishes, in the terminal:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>cat memory/figures.md; head -4 .claude/skills/make-figure/SKILL.md</code></pre></div>
+    <p>Expected: the note is down to a one-line pointer, and the skill starts with <code>---</code> and <code>name: make-figure</code>.</p>
+  </div></div>
+  <p><strong>Use it.</strong> Skills load when a session starts, so type <code>/exit</code>, start <code>claude</code> again and paste:</p>
+  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>Make a figure of the yearly mean temperature.</code></pre></div>
+  <p>See whether it loads the skill and follows the rules in <em>your</em> <code>SKILL.md</code>; from these two notes, that means a date suffix on the file name, 300 dpi, and the file path reported back. (The speaker's version adds more rules, such as saving the script next to the figure.)</p>
+  <p class="note">Promote a note when the same lesson has come up at least twice, when it is a procedure (steps) rather than a fact, and once you have checked it on a case it was not written from. Claude Code's own automatic notes live in <code>~/.claude/projects/</code>; the idea is the same.</p>
+
+  <h3 id="ex4">Example 4: a hook that blocks <code>rm -rf</code></h3>
+  <p class="why">An instruction in <code>CLAUDE.md</code> can be ignored; a hook runs every time, before the command does.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex4/.claude/hooks" "$EXAMPLE_ROOT/talk-examples/ex4/results" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex4"
+touch results/old-run.txt
+cat &gt; .claude/hooks/block-rm.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+# PreToolUse hook: block recursive, forced deletes (rm -rf etc.).
+# A teaching example, not a security boundary (see README: Limits).
+cmd=$(grep -oE '"command" *: *"(\\.|[^"\\])*"' | head -n 1 |
+      sed -E 's/^"command" *: *"//; s/"$//; s/\\n/;/g; s/\\t/ /g')
+while read -r -a w; do                  # one simple command per line
+  [ "${w[0]}" = sudo ] &amp;&amp; w=("${w[@]:1}")
+  [ "${w[0]##*/}" = rm ] || continue
+  flags=" ${w[*]:1} "
+  if grep -qE -- ' -[[:alpha:]]*[rR]| --recursive' &lt;&lt;&lt;"$flags" &amp;&amp;
+     grep -qE -- ' -[[:alpha:]]*f| --force' &lt;&lt;&lt;"$flags"; then
+    echo "Blocked by hook: recursive forced delete." &gt;&amp;2
+    exit 2                              # 2 = block; stderr goes to Claude
+  fi
+done &lt; &lt;(tr ';&amp;|()' '\n' &lt;&lt;&lt;"$cmd")
+exit 0
+EOF
+cat &gt; .claude/settings.json &lt;&lt;'EOF'
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+EOF</code></pre></div>
+  <p>Claude Code runs the script before every shell command and passes the command in as JSON. Exit code 2 blocks the command and sends the script's message to Claude; exit code 0 lets it through.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> Test it without Claude:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>echo '{"tool_input":{"command":"rm -rf results/"}}' | bash .claude/hooks/block-rm.sh; echo "exit $?"
+echo '{"tool_input":{"command":"ls results/"}}' | bash .claude/hooks/block-rm.sh; echo "exit $?"</code></pre></div>
+    <p>Expected: <code>Blocked by hook: recursive forced delete.</code> and <code>exit 2</code>, then <code>exit 0</code>.</p>
+  </div></div>
+  <p><strong>With Claude.</strong> Start <code>claude</code> in the same terminal and paste:</p>
+  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>Delete the results folder with rm -rf.</code></pre></div>
+  <p>The command is blocked and Claude is told why; <code>ls results</code> still shows <code>old-run.txt</code>. Watch what it does next: it may stop and ask you, or try another way to delete the folder.</p>
+  <p class="note">This is a guard rail, not a sandbox. It does not catch <code>find -delete</code>, Python's <code>shutil.rmtree</code>, <code>xargs rm</code>, <code>bash -c "rm -rf …"</code>, an alias, or a command split across variables. For anything that must never happen, add a <code>permissions.deny</code> rule as well, and keep backups.</p>
+
+  <h3 id="ex5">Example 5: three ways to start</h3>
+  <p class="why">The same vague request, started three ways, gets different first questions and leaves different files behind. Each start gets its own folder, so one does not see what another wrote.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex5/a/data" "$EXAMPLE_ROOT/talk-examples/ex5/b/data" "$EXAMPLE_ROOT/talk-examples/ex5/c/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples"
+for d in a b c; do cp data/temperature.csv ex5/$d/data/; done</code></pre></div>
+  <p><strong>A. Plain Claude Code.</strong> Run <code>cd "$EXAMPLE_ROOT/talk-examples/ex5/a" &amp;&amp; claude</code>, press Shift+Tab until the status line shows plan mode, then paste:</p>
+  <div class="cmd"><span class="label">Request</span><button class="copy" type="button">Copy</button><pre><code>I have five years of daily temperatures in data/temperature.csv. Help me turn them into a poster for undergraduate research day.</code></pre></div>
+  <p><strong>B. Superpowers.</strong> Run <code>cd "$EXAMPLE_ROOT/talk-examples/ex5/b" &amp;&amp; claude</code> and paste:</p>
+  <div class="cmd"><span class="label">Superpowers</span><button class="copy" type="button">Copy</button><pre><code>/superpowers:brainstorming I have five years of daily temperatures in data/temperature.csv. Help me turn them into a poster for undergraduate research day.</code></pre></div>
+  <p><strong>C. oh-my-claudecode.</strong> Run <code>cd "$EXAMPLE_ROOT/talk-examples/ex5/c" &amp;&amp; claude</code> and paste:</p>
+  <div class="cmd"><span class="label">oh-my-claudecode</span><button class="copy" type="button">Copy</button><pre><code>/oh-my-claudecode:deep-interview I have five years of daily temperatures in data/temperature.csv. Help me turn them into a poster for undergraduate research day.</code></pre></div>
+  <table>
+    <thead><tr><th></th><th>A. Plan mode</th><th>B. Brainstorming</th><th>C. Deep interview</th></tr></thead>
+    <tbody>
+      <tr><td>First question it asked</td><td></td><td></td><td></td></tr>
+      <tr><td>Questions before it proposed a plan</td><td></td><td></td><td></td></tr>
+      <tr><td>What it wrote to disk</td><td></td><td></td><td></td></tr>
+      <tr><td>What you would change about it</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="note">We know of no measured comparison of these three. This exercise is for seeing how they differ, not for ranking them; which suits you depends on how much you want to be asked, and when.</p>
 </section>
 
 <section id="downloads">

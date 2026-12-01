@@ -1,1 +1,1 @@
-I have a year of daily temperatures in data/temperature.csv. Help me turn it into a poster for undergraduate research day.
+I have five years of daily temperatures in data/temperature.csv. Help me turn them into a poster for undergraduate research day.
