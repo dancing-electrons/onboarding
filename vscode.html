@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS Code: setup</title>
+<meta name="description" content="Set up Visual Studio Code for research: install it, connect it to WSL or a cluster so files stay in Linux, and run Python from a uv project.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="tabs" role="navigation" aria-label="Guides"><div>
+  <a href="index.html">Agentic workflows</a>
+  <a href="python.html">Python</a>
+  <a href="vscode.html" aria-current="page">VS Code</a>
+</div></div>
+<div class="layout">
+<nav aria-label="Steps">
+  <p>Set up, in order</p>
+  <ol>
+    <li><a href="#install"><span class="n">1</span>Install VS Code</a></li>
+    <li><a href="#connect"><span class="n">2</span>Connect to Linux</a></li>
+    <li><a href="#python-ext"><span class="n">3</span>The Python extension</a></li>
+    <li><a href="#terminal"><span class="n">4</span>The built-in terminal</a></li>
+    <li><a href="#first-run"><span class="n">5</span>Run a script</a></li>
+  </ol>
+  <p>Reference</p>
+  <ul>
+    <li><a href="#help">When something fails</a></li>
+    <li><a href="python.html">Back: Python</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="col">
+<header>
+  <h1>VS Code: setup</h1>
+  <p class="lede">An editor that runs on your laptop while your files, Python and terminal stay in Linux: in WSL on Windows, or on a cluster over SSH. Do the <a href="python.html">Python tab</a> first; step 5 runs its <code>temps</code> project.</p>
+  <p class="checked">Checked against the VS Code documentation on 1 December 2026; not executed on Windows or Mac.</p>
+  <div class="route">
+    <a href="#install"><strong>On Windows</strong>Install VS Code in Windows, then connect it to WSL.</a>
+    <a href="#install"><strong>On a Mac</strong>Install, then skip the WSL part of step 2.</a>
+  </div>
+</header>
+
+<section id="install">
+  <h2><span class="n">1</span>Install VS Code</h2>
+  <p class="why">VS Code itself is installed on your laptop, in Windows or macOS, not inside Linux.</p>
+  <h3>Windows</h3>
+  <p>Download the <strong>User Installer</strong> from <a href="https://code.visualstudio.com/download">code.visualstudio.com/download</a>; it needs no administrator rights. On the <strong>Select Additional Tasks</strong> page, make sure <strong>Add to PATH</strong> is checked. That is what lets you type <code>code</code> in a terminal, including inside WSL.</p>
+  <h3>Mac</h3>
+  <p>Download VS Code from the same page and drag <code>Visual Studio Code.app</code> to <strong>Applications</strong>. Open it, press Cmd+Shift+P, type <code>shell command</code>, and run <strong>Shell Command: Install 'code' … in PATH</strong>.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> In a new terminal (PowerShell on Windows, Terminal on a Mac):</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>code --version</code></pre></div>
+    <p>Expected: a version number on the first line.</p>
+  </div></div>
+</section>
+
+<section id="connect">
+  <h2><span class="n">2</span>Connect to Linux</h2>
+  <p class="why">The window stays on your laptop; a small VS Code server runs where the files are. Opening WSL files from Windows directly, or cluster files through a mounted drive, is slow and runs the wrong Python.</p>
+
+  <h3>a. Windows: the WSL extension</h3>
+  <p>In VS Code, open the Extensions view (Ctrl+Shift+X), search for <strong>WSL</strong> and install the one from Microsoft (<code>ms-vscode-remote.remote-wsl</code>). Then, in the Rocky Linux shell:</p>
+  <div class="cmd"><span class="label">Rocky Linux (WSL)</span><button class="copy" type="button">Copy</button><pre><code>cd ~/projects/temps
+code .</code></pre></div>
+  <p>The first time, VS Code installs its server inside WSL, which takes a minute.</p>
+
+  <h3>b. A cluster: the Remote-SSH extension</h3>
+  <p>Install <strong>Remote - SSH</strong> from Microsoft (<code>ms-vscode-remote.remote-ssh</code>). Add the cluster to the SSH config file on your laptop (<code>~/.ssh/config</code>; on Windows, <code>C:\Users\&lt;you&gt;\.ssh\config</code>):</p>
+  <div class="cmd"><span class="label">SSH config on your laptop: edit before saving</span><pre><code>Host mycluster
+    HostName login.cluster.example.edu
+    User yourname</code></pre></div>
+  <p>Press Ctrl+Shift+P (Cmd+Shift+P on a Mac), run <strong>Remote-SSH: Connect to Host...</strong>, choose <code>mycluster</code>, then <strong>File › Open Folder</strong> and pick the project folder you cloned there (<a href="python.html#cluster">Python tab, step 5</a>).</p>
+  <p class="note">The server runs on the login node, which everyone shares. Edit and run small tests there; send real computation through the scheduler. Some clusters limit or forbid editor servers on login nodes: check the cluster's rules first.</p>
+
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> Look at the bottom-left corner of the VS Code window.</p>
+    <p>Expected: a remote indicator naming WSL (or SSH and <code>mycluster</code>), and the Explorer on the left lists <code>plot.py</code>.</p>
+  </div></div>
+</section>
+
+<section id="python-ext">
+  <h2><span class="n">3</span>The Python extension</h2>
+  <p class="why">It gives you error underlining, completion and a Run button, using the project's own environment.</p>
+  <p>While connected (step 2), open the Extensions view, search for <strong>Python</strong> and install the one from Microsoft (<code>ms-python.python</code>). Installed from a connected window, it goes to the Linux side automatically. Extensions you had installed before connecting show up dimmed under <strong>Local - Installed</strong>; select <strong>Install</strong> on those you need.</p>
+  <p>Then press Ctrl+Shift+P (Cmd+Shift+P on a Mac), run <strong>Python: Select Interpreter</strong>, and choose the one in <code>./.venv/bin/python</code>. The extension finds a <code>.venv</code> in the project on its own, and uses uv when it is installed.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> Open <code>plot.py</code>.</p>
+    <p>Expected: <code>import numpy</code> and <code>import matplotlib.pyplot</code> are not underlined, and the Python version in the status bar is the project's (the one in <code>.python-version</code>, or the cluster module's).</p>
+  </div></div>
+</section>
+
+<section id="terminal">
+  <h2><span class="n">4</span>The built-in terminal</h2>
+  <p class="why">A terminal inside VS Code runs in Linux, in the project folder: the same shell as in the Python tab.</p>
+  <p>Press Ctrl+` (on a Mac, Control+`, not Cmd). Then run:</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>pwd; uv run plot.py</code></pre></div>
+    <p>Expected: a path ending in <code>/temps</code>, then <code>365 days; warmest month 7, coldest 1</code>.</p>
+  </div></div>
+</section>
+
+<section id="first-run">
+  <h2><span class="n">5</span>Run a script</h2>
+  <p class="why">For quick runs, the Run button uses the interpreter you selected in step 3.</p>
+  <p>With <code>plot.py</code> open, click the <strong>Run Python File</strong> play button at the top right of the editor. Edit the script, for example the axis label, and run it again.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> Watch the terminal and the Explorer.</p>
+    <p>Expected: the terminal prints <code>365 days; warmest month 7, coldest 1</code>, and clicking <code>figures/monthly_mean.png</code> in the Explorer shows the plot.</p>
+  </div></div>
+</section>
+
+<section id="help">
+  <h2>When something fails</h2>
+  <table>
+    <thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>code: command not found</code> in WSL</td><td>VS Code was installed without <strong>Add to PATH</strong>, or WSL started before the install</td><td>Re-run the installer with Add to PATH checked, then in PowerShell <code>wsl --terminate rocky10</code> and open the Rocky shell again.</td></tr>
+      <tr><td><code>code: command not found</code> on a Mac</td><td>The shell command was not installed</td><td>Run the <strong>Shell Command</strong> step in 1, then open a new terminal.</td></tr>
+      <tr><td>Extensions are dimmed under <strong>Local - Installed</strong></td><td>They are installed on your laptop, not on the Linux side</td><td>Select <strong>Install</strong> on each one you need.</td></tr>
+      <tr><td><code>ModuleNotFoundError: No module named 'numpy'</code> after Run</td><td>The selected interpreter is not the project's <code>.venv</code></td><td><strong>Python: Select Interpreter</strong> and choose <code>./.venv/bin/python</code>.</td></tr>
+      <tr><td>No <code>.venv</code> in the interpreter list</td><td>This copy of the project has no environment yet</td><td>Run <code>uv sync</code> in the terminal, then select the interpreter again.</td></tr>
+      <tr><td>Everything is slow, or Python is not found</td><td>The folder was opened from Windows (<code>\\wsl$</code> or <code>/mnt/c</code>), not through WSL</td><td>Open it from the Rocky shell with <code>code .</code>, from a folder under <code>~</code>.</td></tr>
+      <tr><td>The Explorer does not list <code>plot.py</code>, or Run says <code>FileNotFoundError: data/temperature.csv</code></td><td>The open folder is not the project folder (on a cluster: the project was never cloned there)</td><td><strong>File › Open Folder</strong> and pick <code>temps</code>; on a cluster, <code>git clone</code> it first (<a href="python.html#cluster">Python tab, step 5</a>).</td></tr>
+      <tr><td>Remote-SSH cannot install its server</td><td>Home quota full, or the cluster blocks editor servers</td><td>Check your quota; read the cluster's rules on editors.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Sources: the VS Code documentation pages on Windows and Mac setup, Remote Development using WSL and SSH, Python environments, the Python tutorial, and the integrated terminal.
+</footer>
+</div>
+</main>
+</div>
+<script>
+  document.querySelectorAll(".cmd .copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = btn.parentElement.querySelector("pre").cloneNode(true);
+      code.querySelectorAll(".c").forEach(function (c) { c.remove(); });
+      var text = code.textContent.replace(/[ \t]+$/gm, "").trim();
+      function done() {
+        btn.textContent = "Copied"; btn.classList.add("done");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(function () { fallback(text); });
+      } else { fallback(text); }
+      done();
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+</script>
+</body>
+</html>

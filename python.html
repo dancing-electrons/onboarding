@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python with uv: setup</title>
+<meta name="description" content="Set up Python for research with uv: install it without administrator rights, pick a Python version, make a reproducible project, and use the same project on a cluster.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="tabs" role="navigation" aria-label="Guides"><div>
+  <a href="index.html">Agentic workflows</a>
+  <a href="python.html" aria-current="page">Python</a>
+  <a href="vscode.html">VS Code</a>
+</div></div>
+<div class="layout">
+<nav aria-label="Steps">
+  <p>Set up, in order</p>
+  <ol>
+    <li><a href="#install-uv"><span class="n">1</span>Install uv</a></li>
+    <li><a href="#python-version"><span class="n">2</span>A Python version</a></li>
+    <li><a href="#project"><span class="n">3</span>A first project</a></li>
+    <li><a href="#reproduce"><span class="n">4</span>Share and reproduce</a></li>
+    <li><a href="#cluster"><span class="n">5</span>On a cluster</a></li>
+  </ol>
+  <p>Reference</p>
+  <ul>
+    <li><a href="#help">When something fails</a></li>
+    <li><a href="vscode.html">Next: VS Code</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="col">
+<header>
+  <h1>Python with uv: setup</h1>
+  <p class="lede">One tool, <code>uv</code>, installs Python and the packages each project needs, without administrator rights. Every project gets its own environment and a lock file, so you and your labmates can recreate it exactly, on a laptop or on a cluster.</p>
+  <p class="checked">uv 0.13.10 commands executed on Linux (x86_64) on 1 December 2026; <code>module load</code> and MPI builds checked against documentation only; not executed on Windows or Mac.</p>
+  <p class="note">On Windows, run everything on this page in the Linux shell from <a href="index.html#wsl">step 1 of the agentic guide</a>, not in PowerShell.</p>
+</header>
+
+<section id="install-uv">
+  <h2><span class="n">1</span>Install uv</h2>
+  <p class="why">uv installs into your home folder, like nvm. Projects that use the same package versions share one copy on disk, which matters on a cluster with a small home quota.</p>
+  <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre></div>
+  <p>It puts <code>uv</code> in <code>~/.local/bin</code> and adds that folder to your shell's PATH. Open a new terminal window when it finishes.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>uv --version</code></pre></div>
+    <p>Expected: <code>uv 0.13.</code> followed by a version number, or a later release.</p>
+  </div></div>
+</section>
+
+<section id="python-version">
+  <h2><span class="n">2</span>A Python version</h2>
+  <p class="why">The system Python (3.12 on Rocky Linux 10) belongs to the operating system; leave it alone. uv downloads its own Pythons, one folder per version, and each project says which one it uses.</p>
+  <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>uv python install 3.13</code></pre></div>
+  <p class="note">Will the project also run on a cluster? Use the cluster's Python version here and in step 3 (see <a href="#cluster">step 5</a>).</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>uv python find 3.13</code></pre></div>
+    <p>Expected: a path that contains <code>cpython-3.13</code>.</p>
+  </div></div>
+</section>
+
+<section id="project">
+  <h2><span class="n">3</span>A first project</h2>
+  <p class="why">A project is a folder with its own environment. Practise on the synthetic temperature data used in the talk's examples.</p>
+  <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p ~/projects &amp;&amp; cd ~/projects
+uv init --no-package --python 3.13 temps
+cd temps
+uv add numpy matplotlib
+mkdir -p data figures</code></pre></div>
+  <p>Save <a href="downloads/examples/data/temperature.csv">temperature.csv</a> into <code>data/</code>. In WSL, your Windows Downloads folder is <code>/mnt/c/Users/&lt;Windows user name&gt;/Downloads</code>. Then save this as <code>plot.py</code> in the <code>temps</code> folder:</p>
+  <div class="cmd"><span class="label">plot.py</span><button class="copy" type="button">Copy</button><pre><code>import csv
+import numpy as np
+import matplotlib.pyplot as plt
+
+with open("data/temperature.csv") as f:
+    rows = list(csv.DictReader(f))
+month = np.array([int(r["date"][5:7]) for r in rows])
+temp = np.array([float(r["temp_c"]) for r in rows])
+means = [temp[month == m].mean() for m in range(1, 13)]
+
+plt.plot(range(1, 13), means, marker="o")
+plt.xlabel("Month")
+plt.ylabel("Mean temperature (°C)")
+plt.savefig("figures/monthly_mean.png", dpi=300)
+print(f"{len(temp)} days; warmest month {np.argmax(means) + 1}, coldest {np.argmin(means) + 1}")</code></pre></div>
+  <p><code>uv run</code> checks that the environment matches the project, then runs the script in it; there is nothing to activate. If you prefer the classic way, <code>source .venv/bin/activate</code> and then <code>python plot.py</code> also works.</p>
+  <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>uv run plot.py</code></pre></div>
+  <table>
+    <thead><tr><th>File</th><th>What it is</th><th>In git?</th></tr></thead>
+    <tbody>
+      <tr><td><code>pyproject.toml</code></td><td>What you asked for: Python version and packages (<code>uv add</code>, <code>uv remove</code> edit it)</td><td>Yes</td></tr>
+      <tr><td><code>uv.lock</code></td><td>The exact version of every package that was installed</td><td>Yes</td></tr>
+      <tr><td><code>.python-version</code></td><td>The Python version uv uses here</td><td>Yes</td></tr>
+      <tr><td><code>.venv/</code></td><td>The environment itself; uv rebuilds it from the two files above</td><td>No (already in <code>.gitignore</code>)</td></tr>
+    </tbody>
+  </table>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>uv run plot.py; ls figures</code></pre></div>
+    <p>Expected: <code>365 days; warmest month 7, coldest 1</code>, then <code>monthly_mean.png</code>.</p>
+  </div></div>
+</section>
+
+<section id="reproduce">
+  <h2><span class="n">4</span>Share and reproduce</h2>
+  <p class="why"><code>uv init</code> already made the folder a git repository. Commit the project files, and anyone can rebuild the same environment.</p>
+  <p class="note">This needs git installed (<a href="index.html#wsl">step 1 of the agentic guide</a>; on a Mac, <code>git --version</code> offers to install it) and your name and email set once (<a href="index.html#project-folder">step 5</a>).</p>
+  <div class="cmd"><span class="label">Linux or Mac terminal</span><button class="copy" type="button">Copy</button><pre><code>git add -A
+git commit -m "Start temps project"</code></pre></div>
+  <p>On another computer, or for a labmate, after <code>git clone</code>:</p>
+  <div class="cmd"><span class="label">In the cloned folder</span><button class="copy" type="button">Copy</button><pre><code>uv sync --locked</code></pre></div>
+  <p><code>--locked</code> installs exactly what <code>uv.lock</code> lists, and stops with an error instead of quietly changing versions if the lock file is out of date. Add and remove packages with <code>uv add</code> and <code>uv remove</code>, which keep both files in step; after editing <code>pyproject.toml</code> by hand, run <code>uv lock</code>.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>uv sync --locked; echo "exit $?"</code></pre></div>
+    <p>Expected: the last line is <code>exit 0</code>.</p>
+  </div></div>
+</section>
+
+<section id="cluster">
+  <h2><span class="n">5</span>On a cluster</h2>
+  <p class="why">The same project and the same <code>uv</code> commands work on a cluster. Three settings make uv use the cluster's Python and disks instead of its own.</p>
+  <p>First install uv on the login node as in step 1. Then, once, add this line to <code>~/.bashrc</code> on the cluster, with your scratch folder in place of the path:</p>
+  <div class="cmd"><span class="label">Cluster ~/.bashrc: edit before saving</span><pre><code>export UV_CACHE_DIR=/path/to/your/scratch/.cache/uv</code></pre></div>
+  <p class="note">The cache defaults to <code>~/.cache/uv</code>, which can fill a small home quota. Keep your projects on the same filesystem as the cache: uv then links package files instead of copying them. If scratch files are deleted after some days, never keep your code there: put the cache on project or work storage next to your code instead. Losing the cache costs a re-download; losing unpushed code costs your work.</p>
+  <p>Get the project onto the cluster with git: push it from your laptop to GitHub or GitLab, then <code>git clone</code> it on the cluster, and push and pull to keep the two in step.</p>
+  <p>On the login node, load the cluster's Python, tell uv to use it, and build the environment:</p>
+  <div class="cmd"><span class="label">Cluster login node, in the project folder</span><button class="copy" type="button">Copy</button><pre><code>module load python                   <span class="c"># the name differs per cluster: module avail python</span>
+export UV_PYTHON="$(which python3)"  <span class="c"># use the module's Python, not uv's own</span>
+export UV_PYTHON_DOWNLOADS=never     <span class="c"># fail instead of downloading another Python</span>
+uv sync --locked</code></pre></div>
+  <p>A job script needs the same <code>module load</code> and two <code>export</code> lines, then <code>uv run plot.py</code>; leave <code>uv sync</code> out of jobs, so many jobs never rebuild the same environment at once.</p>
+  <p>The project's <code>requires-python</code> must allow the cluster's version. If uv says the interpreter is <em>incompatible with the project's Python requirement</em>, lower it in <code>pyproject.toml</code> (for example to <code>&gt;=3.12</code>), run <code>uv lock</code>, and commit.</p>
+  <p>Packages that must link to the cluster's own libraries, such as <code>mpi4py</code> with the site's MPI, should be built from source after the matching module is loaded. Before <code>uv sync</code>, add <code>export UV_NO_BINARY_PACKAGE=mpi4py</code>. For GPU packages, follow the cluster's documentation.</p>
+  <p class="note">Run <code>uv sync</code> on the login node: compute nodes often have no internet. Run the computation itself through the scheduler.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> In the project folder, after the lines above:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>uv run python -c "import sys; print(sys.base_prefix)"; python3 -c "import sys; print(sys.base_prefix)"</code></pre></div>
+    <p>Expected: the same folder twice: the environment is built on the module's Python. A path containing <code>cpython-</code> means uv used its own Python instead. If both lines are <code>/usr</code>, the <code>module load</code> probably failed and you are on the system Python: check its error message.</p>
+  </div></div>
+</section>
+
+<section id="help">
+  <h2>When something fails</h2>
+  <table>
+    <thead><tr><th>What you see</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>uv: command not found</code></td><td>This terminal started before uv was installed</td><td>Open a new terminal, or run <code>source ~/.bashrc</code>. uv lives in <code>~/.local/bin</code>.</td></tr>
+      <tr><td><code>ModuleNotFoundError: No module named 'numpy'</code></td><td>The script ran with a Python outside the project's environment</td><td>Use <code>uv run plot.py</code>. In VS Code, <a href="vscode.html#python-ext">select the <code>.venv</code> interpreter</a>.</td></tr>
+      <tr><td><code>uv init</code> made a <code>src/</code> folder</td><td><code>--no-package</code> was left out</td><td>Fine for a library you will publish. For scripts, delete the folder and run step 3 again.</td></tr>
+      <tr><td><em>The lockfile at uv.lock needs to be updated, but --locked was provided</em></td><td><code>pyproject.toml</code> was edited by hand</td><td>Run <code>uv lock</code>, then commit both files.</td></tr>
+      <tr><td><code>git commit</code> says <em>Please tell me who you are</em>, or <code>git add</code> says <em>not a git repository</em></td><td>git has no name and email yet, or was not installed when <code>uv init</code> ran</td><td>Set them as in <a href="index.html#project-folder">step 5 of the agentic guide</a>; in a folder without <code>.git</code>, run <code>git init</code> first.</td></tr>
+      <tr><td><em>incompatible with the project's Python requirement</em></td><td><code>requires-python</code> is newer than the cluster's Python</td><td>Lower it in <code>pyproject.toml</code>, run <code>uv lock</code>, commit.</td></tr>
+      <tr><td><em>No interpreter found … Python downloads are set to 'never'</em></td><td>The Python module is not loaded, or <code>UV_PYTHON</code> is not set</td><td>Run the <code>module load</code> and <code>export</code> lines from step 5.</td></tr>
+      <tr><td>Disk quota exceeded in your home folder</td><td>The uv cache is in <code>~/.cache/uv</code></td><td>Set <code>UV_CACHE_DIR</code> as in step 5. <code>uv cache prune</code> removes entries no project uses.</td></tr>
+      <tr><td>A warning that uv is copying instead of linking files</td><td>The cache and the project are on different filesystems</td><td>Move the project next to the cache, or <code>export UV_LINK_MODE=copy</code> to accept copies and silence it.</td></tr>
+      <tr><td>Downloads fail inside a job</td><td>Compute nodes have no internet</td><td>Run <code>uv sync --locked</code> on the login node first; the job then needs no downloads.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Sources for the commands: the uv documentation (installation, projects, Python versions, environment variables) and the uv 0.13.10 command-line help; every command in steps 1 to 4 and the <code>UV_PYTHON</code> behaviour in step 5 were executed.
+</footer>
+</div>
+</main>
+</div>
+<script>
+  document.querySelectorAll(".cmd .copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = btn.parentElement.querySelector("pre").cloneNode(true);
+      code.querySelectorAll(".c").forEach(function (c) { c.remove(); });
+      var text = code.textContent.replace(/[ \t]+$/gm, "").trim();
+      function done() {
+        btn.textContent = "Copied"; btn.classList.add("done");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(function () { fallback(text); });
+      } else { fallback(text); }
+      done();
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+</script>
+</body>
+</html>
