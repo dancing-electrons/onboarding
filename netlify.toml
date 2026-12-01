@@ -1,0 +1,8 @@
+# Static site: no build step; the repo root is the site.
+[build]
+  publish = "."
+
+# Serve pages at the URLs they are written with (python.html, not /python/),
+# so relative links to style.css and downloads/ keep working.
+[build.processing.html]
+  pretty_urls = false

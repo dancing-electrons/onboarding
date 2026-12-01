@@ -7,8 +7,8 @@ Use a fresh session for each, in a folder that holds `data/temperature.csv`.
 | | How to start | Needs |
 |---|---|---|
 | A. Plain Claude Code | Press `Shift+Tab` until the status line shows plan mode, then paste `request.txt` | nothing extra |
-| B. Superpowers | Type `/superpowers:brainstorming`, then paste `request.txt` | the Superpowers plugin (page step 6) |
-| C. oh-my-claudecode | Type `/oh-my-claudecode:deep-interview` followed by the request | the oh-my-claudecode plugin (page step 6) |
+| B. Superpowers | Type `/superpowers:brainstorming`, then paste `request.txt` | the Superpowers plugin (page step 5) |
+| C. oh-my-claudecode | Type `/oh-my-claudecode:deep-interview` followed by the request | the oh-my-claudecode plugin (page step 5) |
 
 ## Fill this in
 
