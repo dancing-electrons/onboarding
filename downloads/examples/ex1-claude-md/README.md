@@ -2,25 +2,28 @@
 
 **What it shows:** ten lines of project context change what you get back, without changing the request.
 
-## Set up
-
-```bash
-mkdir -p ~/talk-examples/ex1/data && cd ~/talk-examples/ex1
-cp <downloads>/examples/data/temperature.csv data/
-cp <downloads>/examples/ex1-claude-md/CLAUDE.md CLAUDE.md.off   # parked for run 1
-```
-
 ## Run 1: without CLAUDE.md
 
-Start `claude` in the folder and paste the prompt from `prompt.txt`. Save what you get (`mv figures figures-run1`).
+```bash
+mkdir -p ~/talk-examples/ex1/run1/data && cd ~/talk-examples/ex1/run1
+cp <downloads>/examples/data/temperature.csv data/
+claude
+```
+
+Paste the prompt from `prompt.txt`. No `CLAUDE.md` exists yet anywhere in the example, so run 1 cannot read it.
 
 ## Run 2: with CLAUDE.md
 
+Only after run 1 is over:
+
 ```bash
-mv CLAUDE.md.off CLAUDE.md
+mkdir -p ~/talk-examples/ex1/run2/data && cd ~/talk-examples/ex1/run2
+cp <downloads>/examples/data/temperature.csv data/
+cp <downloads>/examples/ex1-claude-md/CLAUDE.md .
+claude
 ```
 
-Start a **new** `claude` session (so run 1 is not in its context) and paste the same prompt.
+Paste the same prompt in this new session.
 
 ## Compare
 

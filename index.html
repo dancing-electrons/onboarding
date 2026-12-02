@@ -120,7 +120,8 @@ git commit -m "Start project"</code></pre></div>
   <h2><span class="n">5</span>Plugins: Superpowers and oh-my-claudecode</h2>
   <p class="why">Both add a structured way to go from a vague request to finished, checked work. Try one at a time; no measured comparison of the two exists.</p>
   <p>Type these inside Claude Code, one block at a time; wait for each to finish before the next.</p>
-  <div class="cmd"><span class="label">Superpowers</span><button class="copy" type="button">Copy</button><pre><code>/plugin install superpowers@claude-plugins-official</code></pre></div>
+  <div class="cmd"><span class="label">Superpowers, 1 of 2</span><button class="copy" type="button">Copy</button><pre><code>/plugin marketplace add anthropics/claude-plugins-official</code></pre></div>
+  <div class="cmd"><span class="label">Superpowers, 2 of 2</span><button class="copy" type="button">Copy</button><pre><code>/plugin install superpowers@claude-plugins-official</code></pre></div>
   <div class="cmd"><span class="label">oh-my-claudecode, 1 of 3</span><button class="copy" type="button">Copy</button><pre><code>/plugin marketplace add https://github.com/Yeachan-Heo/oh-my-claudecode</code></pre></div>
   <div class="cmd"><span class="label">oh-my-claudecode, 2 of 3</span><button class="copy" type="button">Copy</button><pre><code>/plugin install oh-my-claudecode</code></pre></div>
   <div class="cmd"><span class="label">oh-my-claudecode, 3 of 3</span><button class="copy" type="button">Copy</button><pre><code>/omc-setup</code></pre></div>
@@ -206,10 +207,19 @@ python3 make_data.py</code></pre></div>
   </div></div>
 
   <h3 id="ex1">Example 1: with and without CLAUDE.md</h3>
-  <p class="why">Ten lines of project context change what you get back from the same request. The data are in °F and this <code>CLAUDE.md</code> asks for °C, so watch the y axis.</p>
-  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex1/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex1"
-cp ../data/temperature.csv data/
-cat &gt; CLAUDE.md.off &lt;&lt;'EOF'
+  <p class="why">Ten lines of project context change what you get back from the same request. The data are in °F and the <code>CLAUDE.md</code> asks for °C, so watch the y axis.</p>
+  <p>Each run gets its own folder, and run 2's <code>CLAUDE.md</code> is only created after run 1 is over, so run 1 has no way to read it.</p>
+  <p><strong>Run 1, without.</strong> Make a folder with only the data and start Claude Code there:</p>
+  <div class="cmd"><span class="label">Setup and start, run 1</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex1/run1/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex1/run1"
+cp ../../data/temperature.csv data/
+claude</code></pre></div>
+  <p>Paste:</p>
+  <div class="cmd"><span class="label">Prompt, for both runs</span><button class="copy" type="button">Copy</button><pre><code>Using data/temperature.csv, make a figure of the monthly mean temperature and write a five-line summary of what it shows.</code></pre></div>
+  <p>When it is done, type <code>/exit</code>. Note where it saved the figure; it may also only describe or draw the chart in the terminal, which is a result too.</p>
+  <p><strong>Run 2, with.</strong> Make a second folder with the data and the <code>CLAUDE.md</code>, start a new session there, and paste the same prompt:</p>
+  <div class="cmd"><span class="label">Setup and start, run 2</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex1/run2/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex1/run2"
+cp ../../data/temperature.csv data/
+cat &gt; CLAUDE.md &lt;&lt;'EOF'
 # Project: temperature analysis
 
 - The data are in °F. Convert to °C and report °C everywhere.
@@ -222,14 +232,7 @@ cat &gt; CLAUDE.md.off &lt;&lt;'EOF'
 - Give an uncertainty (the standard error) with every mean.
 - Name the source file for every number you report.
 - If something is unknown, say so instead of guessing.
-EOF</code></pre></div>
-  <p>The <code>.off</code> name parks the file: Claude Code only reads one called <code>CLAUDE.md</code>.</p>
-  <p><strong>Run 1, without.</strong> Start <code>claude</code> in the same terminal (the setup box left you in the example folder) and paste:</p>
-  <div class="cmd"><span class="label">Prompt, for both runs</span><button class="copy" type="button">Copy</button><pre><code>Using data/temperature.csv, make a figure of the monthly mean temperature and write a five-line summary of what it shows.</code></pre></div>
-  <p>When it is done, type <code>/exit</code> and set the result aside. If it saved the figure somewhere other than <code>figures/</code>, move that instead; if it saved no file at all (it may only describe or draw the chart in the terminal), note what it did and skip this.</p>
-  <div class="cmd"><span class="label">Linux terminal</span><button class="copy" type="button">Copy</button><pre><code>mv figures figures-run1</code></pre></div>
-  <p><strong>Run 2, with.</strong> Switch the file on and start a new session, then paste the same prompt:</p>
-  <div class="cmd"><span class="label">Linux terminal</span><button class="copy" type="button">Copy</button><pre><code>mv CLAUDE.md.off CLAUDE.md
+EOF
 claude</code></pre></div>
   <table>
     <thead><tr><th>Check</th><th>Run 1</th><th>Run 2</th></tr></thead>
@@ -242,7 +245,7 @@ claude</code></pre></div>
       <tr><td>Numbers name their source file</td><td></td><td></td></tr>
     </tbody>
   </table>
-  <p class="note">Run 1 is not wrong. The point is that "it can" does not mean "it will": the agent follows the conventions you write down and guesses the rest. Your own <code>~/.claude/CLAUDE.md</code>, if you have one, applies to both runs.</p>
+  <p class="note">Run 1 is not wrong. The point is that "it can" does not mean "it will": the agent follows the conventions you write down and guesses the rest. Claude Code also reads any <code>CLAUDE.md</code> in the folders above the example and your own <code>~/.claude/CLAUDE.md</code>; if you have one, it applies to both runs, so pick an <code>EXAMPLE_ROOT</code> outside your projects.</p>
 
   <h3 id="ex2">Example 2: delegate the reading</h3>
   <p class="why">When subagents read the papers and send back short summaries, the main session's context stays small.</p>
