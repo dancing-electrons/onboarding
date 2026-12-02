@@ -1,4 +1,4 @@
-# Example 4: a hook that blocks one unsafe command
+# Example 3: a hook that blocks one unsafe command
 
 **What it shows:** an instruction in CLAUDE.md can be ignored; a hook runs every time, before the command does.
 
@@ -6,8 +6,8 @@
 
 ```bash
 mkdir -p .claude/hooks
-cp <downloads>/examples/ex4-hook/hooks/block-rm.sh .claude/hooks/
-cp <downloads>/examples/ex4-hook/settings.json .claude/settings.json   # or merge into an existing one
+cp <downloads>/examples/ex3-hook/hooks/block-rm.sh .claude/hooks/
+cp <downloads>/examples/ex3-hook/settings.json .claude/settings.json   # or merge into an existing one
 ```
 
 ## Test it without Claude

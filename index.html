@@ -27,7 +27,7 @@
   </ol>
   <p>Reference</p>
   <ul>
-    <li><a href="#examples">The five examples</a></li>
+    <li><a href="#examples">The six examples</a></li>
     <li><a href="#downloads">Downloads</a></li>
     <li><a href="#help">When something fails</a></li>
   </ul>
@@ -40,7 +40,7 @@
   <p class="lede">Companion page to the talk <em>A practitioner's path to agentic research workflows</em>.
   Follow steps 1 to 3 once, then each research project starts at step 4.
   </p>
-  <p class="checked">Commands checked against official documentation on 1 December 2026.</p>
+  <p class="checked">Commands checked against official documentation on 2 December 2026.</p>
 </header>
 
 <section id="terminal">
@@ -160,10 +160,10 @@ git commit -m "Start project"</code></pre></div>
 </section>
 
 <section id="examples">
-  <h2>The five examples from the talk</h2>
+  <h2>The six examples from the talk</h2>
   <p class="why">Each example is a recipe: paste its setup box into a Linux terminal, start <code>claude</code>, paste the prompts, then compare what you got. Every example has its own folder under <code>talk-examples</code>, in a place you choose, away from your real projects.</p>
-  <p>You need steps 1 to 3 (a terminal and Claude Code); example 5 also uses the plugins from <a href="#plugins">step 5</a>. Start a <strong>new</strong> <code>claude</code> session whenever an example says so: a run must not see the one before it.</p>
-  <p class="note">Examples 1, 3 and 5 make plots with Python's matplotlib. If it is not installed, Claude will ask to install it: let it. (Research students: the <a href="python.html">Python tab</a> shows how <code>uv</code> gives each project its own packages; the examples do not need it.)</p>
+  <p>You need steps 1 to 3 (a terminal and Claude Code); examples 5 and 6 also use the plugins from <a href="#plugins">step 5</a>, and example 4 uses tmux. Start a <strong>new</strong> <code>claude</code> session whenever an example says so: a run must not see the one before it.</p>
+  <p class="note">Examples 1, 5 and 6 make plots with Python's matplotlib. If it is not installed, Claude will ask to install it: let it. (Research students: the <a href="python.html">Python tab</a> shows how <code>uv</code> gives each project its own packages; the examples do not need it.)</p>
 
   <h3 id="ex-root">First: where the examples go</h3>
   <p>The examples go in <code>$EXAMPLE_ROOT/talk-examples</code>. The default is your home folder; change the path to any folder you can write to, then run the line.</p>
@@ -171,7 +171,7 @@ git commit -m "Start project"</code></pre></div>
   <p class="note">For example <code>export EXAMPLE_ROOT=~/scratch/tutorials</code>. Never put <code>~</code> inside quotes; for a path with spaces, write <code>export EXAMPLE_ROOT="$HOME/My Projects"</code>. The setting lasts until you close the terminal: in a new terminal or tmux window, run the line again. Without it, the setup boxes stop with <code>EXAMPLE_ROOT: not set</code>.</p>
 
   <h3 id="ex-data">Once: the temperature data</h3>
-  <p>Five years (2021 to 2025) of invented daily mean temperatures, in °F. A short seeded script makes them, so every copy is identical; examples 1, 3 and 5 copy the file from here.</p>
+  <p>Five years (2021 to 2025) of invented daily mean temperatures, in °F. A short seeded script makes them, so every copy is identical; examples 1, 4, 5 and 6 copy the file from here.</p>
   <div class="cmd"><span class="label">Linux terminal</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/data"
 cat &gt; make_data.py &lt;&lt;'EOF'
 """Make five synthetic years of daily mean temperatures, in °F, for the talk's examples.
@@ -269,32 +269,9 @@ curl -L -o papers/tree-of-thoughts.pdf https://arxiv.org/pdf/2305.10601</code></
   </ul>
   <p class="note">Delegation keeps the main session's context smaller; whether the final answer is better depends on the task. It helps most when the pieces are independent, as three separate papers are, and can hurt when they are tightly linked, as the steps of one long derivation are.</p>
 
-  <h3 id="ex3">Example 3: a memory note becomes a skill</h3>
-  <p class="why">Facts stay in memory. A procedure that keeps coming back becomes a skill, and the note shrinks to a pointer.</p>
-  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex3/data" "$EXAMPLE_ROOT/talk-examples/ex3/memory" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex3"
-cp ../data/temperature.csv data/
-cat &gt; memory/figures.md &lt;&lt;'EOF'
-# Figures
-
-- 2026-11-12: Overwrote figures/monthly_mean.png while making a new version; the old one was already in the draft. Rule: never overwrite a figure, add a date suffix.
-- 2026-11-19: A figure exported at 72 dpi looked blurry on the poster. Rule: save figures at 300 dpi.
-EOF</code></pre></div>
-  <p>The note holds two lessons learned the hard way. Start <code>claude</code> in the same terminal and paste:</p>
-  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>The figure notes in memory/ describe a procedure. Turn them into a skill at .claude/skills/make-figure/SKILL.md, keep the dated reasons at the bottom, and replace the notes with a one-line pointer.</code></pre></div>
-  <p>Read the skill it writes before you keep it, and compare it with <a href="downloads/examples/ex3-note-to-skill/after/skills/make-figure/SKILL.md">the speaker's version</a>.</p>
-  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
-    <p><strong>Check.</strong> After it finishes, in the terminal:</p>
-    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>cat memory/figures.md; head -4 .claude/skills/make-figure/SKILL.md</code></pre></div>
-    <p>Expected: the note is down to a one-line pointer, and the skill starts with <code>---</code> and <code>name: make-figure</code>.</p>
-  </div></div>
-  <p><strong>Use it.</strong> Skills load when a session starts, so type <code>/exit</code>, start <code>claude</code> again and paste:</p>
-  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>Make a figure of the yearly mean temperature.</code></pre></div>
-  <p>See whether it loads the skill and follows the rules in <em>your</em> <code>SKILL.md</code>; from these two notes, that means a date suffix on the file name, 300 dpi, and the file path reported back. (The speaker's version adds more rules, such as saving the script next to the figure.)</p>
-  <p class="note">Promote a note when the same lesson has come up at least twice, when it is a procedure (steps) rather than a fact, and once you have checked it on a case it was not written from. Claude Code's own automatic notes live in <code>~/.claude/projects/</code>; the idea is the same.</p>
-
-  <h3 id="ex4">Example 4: a hook that blocks <code>rm -rf</code></h3>
+  <h3 id="ex3">Example 3: a hook that blocks <code>rm -rf</code></h3>
   <p class="why">An instruction in <code>CLAUDE.md</code> can be ignored; a hook runs every time, before the command does.</p>
-  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex4/.claude/hooks" "$EXAMPLE_ROOT/talk-examples/ex4/results" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex4"
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex3/.claude/hooks" "$EXAMPLE_ROOT/talk-examples/ex3/results" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex3"
 touch results/old-run.txt
 cat &gt; .claude/hooks/block-rm.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash
@@ -344,6 +321,33 @@ echo '{"tool_input":{"command":"ls results/"}}' | bash .claude/hooks/block-rm.sh
   <p>The command is blocked and Claude is told why; <code>ls results</code> still shows <code>old-run.txt</code>. Watch what it does next: it may stop and ask you, or try another way to delete the folder.</p>
   <p class="note">This is a guard rail, not a sandbox. It does not catch <code>find -delete</code>, Python's <code>shutil.rmtree</code>, <code>xargs rm</code>, <code>bash -c "rm -rf …"</code>, an alias, or a command split across variables. For anything that must never happen, add a <code>permissions.deny</code> rule as well, and keep backups.</p>
 
+  <h3 id="ex4">Example 4: two named agents message each other</h3>
+  <p class="why">Two sessions in the same folder, each started with a name: Alice writes, Bob reviews. Because they have names, each can message the other with an @-mention such as <code>@Bob</code>. Neither sees the other's context, so Bob reads the draft with fresh eyes. You start the exchange; after that they talk to each other.</p>
+  <p>Needs Claude Code v2.1.232 or later (<code>claude --version</code>); on native Windows, v2.1.234 or later, or run everything inside WSL 2.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex4/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex4"
+cp ../data/temperature.csv data/
+tmux new -s ex4</code></pre></div>
+  <p>Press <code>Ctrl-b %</code> to split the window into a left and a right pane; <code>Ctrl-b</code> and an arrow key moves between them. Already inside tmux? Skip <code>tmux new</code>, split, and <code>cd</code> the new pane to the same folder (<code>pwd</code> in the left pane shows it). Start one named session in each pane:</p>
+  <div class="cmd"><span class="label">Left pane</span><button class="copy" type="button">Copy</button><pre><code>claude --name Alice</code></pre></div>
+  <div class="cmd"><span class="label">Right pane</span><button class="copy" type="button">Copy</button><pre><code>claude --name Bob</code></pre></div>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> In either pane, type:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>/list-agents</code></pre></div>
+    <p>Expected: the other session is listed by name.</p>
+  </div></div>
+  <p><strong>1. Right pane, Bob, first:</strong></p>
+  <div class="cmd"><span class="label">Bob</span><button class="copy" type="button">Copy</button><pre><code>You are the critic. When @Alice sends you a draft, list its 3 most serious problems, each with its line. Don't edit the draft. Send the list back to @Alice.</code></pre></div>
+  <p><strong>2. Left pane, Alice:</strong></p>
+  <div class="cmd"><span class="label">Alice</span><button class="copy" type="button">Copy</button><pre><code>Draft a 150-word poster abstract from data/temperature.csv. Save it as draft.md, then ask @Bob to review it. When he replies, fix what you agree with; for the rest, say why.</code></pre></div>
+  <p>When you type <code>@</code> and the first letters of a name, Claude Code offers the session from a list, the same way it offers files. Bob's review arrives in Alice's pane as a short line starting <code>Message from @Bob</code>; press <code>Ctrl+O</code> to read it in full.</p>
+  <ul class="files">
+    <li>Did Bob find anything Alice missed, such as a claim the data can't support or a number with no units or uncertainty?</li>
+    <li>Did Alice push back on any point? Bob can be wrong too.</li>
+    <li>A message is plain text. If Alice writes <code>@draft.md</code> in her message, Bob doesn't get the file attached; he opens it himself.</li>
+    <li>Run <code>/context</code> in both panes: each session paid for its own reading.</li>
+  </ul>
+  <p class="note">Two sessions can keep answering each other, and every message costs tokens. If the exchange doesn't stop after one round, exit one of the sessions (<code>/exit</code>). The Superpowers and oh-my-claudecode plugins automate this loop: a fresh agent reviews, and the work goes back for fixes, without you starting each step. Source: Claude Code documentation, <a href="https://code.claude.com/docs/en/cross-session-messaging">Message your other Claude Code sessions</a>.</p>
+
   <h3 id="ex5">Example 5: three ways to start</h3>
   <p class="why">The same vague request, started three ways, gets different first questions and leaves different files behind. Each start gets its own folder, so one does not see what another wrote.</p>
   <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex5/a/data" "$EXAMPLE_ROOT/talk-examples/ex5/b/data" "$EXAMPLE_ROOT/talk-examples/ex5/c/data" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples"
@@ -364,6 +368,46 @@ for d in a b c; do cp data/temperature.csv ex5/$d/data/; done</code></pre></div>
     </tbody>
   </table>
   <p class="note">We know of no measured comparison of these three. This exercise is for seeing how they differ, not for ranking them; which suits you depends on how much you want to be asked, and when.</p>
+
+  <h3 id="ex6">Example 6: a memory note becomes a skill</h3>
+  <p class="why">Facts stay in memory. A procedure that keeps coming back becomes a skill, and the note shrinks to a pointer.</p>
+  <div class="cmd"><span class="label">Setup</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex6/data" "$EXAMPLE_ROOT/talk-examples/ex6/memory" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex6"
+cp ../data/temperature.csv data/
+cat &gt; memory/figures.md &lt;&lt;'EOF'
+# Figures
+
+- 2026-11-12: Overwrote figures/monthly_mean.png while making a new version; the old one was already in the draft. Rule: never overwrite a figure, add a date suffix.
+- 2026-11-19: A figure exported at 72 dpi looked blurry on the poster. Rule: save figures at 300 dpi.
+EOF</code></pre></div>
+  <p>The note holds two lessons learned the hard way. Start <code>claude</code> in the same terminal and paste:</p>
+  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>The figure notes in memory/ describe a procedure. Turn them into a skill at .claude/skills/make-figure/SKILL.md, keep the dated reasons at the bottom, and replace the notes with a one-line pointer.</code></pre></div>
+  <p>Read the skill it writes before you keep it, and compare it with <a href="downloads/examples/ex6-note-to-skill/after/skills/make-figure/SKILL.md">the speaker's version</a>.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Check.</strong> After it finishes, in the terminal:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>cat memory/figures.md; head -4 .claude/skills/make-figure/SKILL.md</code></pre></div>
+    <p>Expected: the note is down to a one-line pointer, and the skill starts with <code>---</code> and <code>name: make-figure</code>.</p>
+  </div></div>
+  <p><strong>Use it.</strong> Skills load when a session starts, so type <code>/exit</code>, start <code>claude</code> again and paste:</p>
+  <div class="cmd"><span class="label">Prompt</span><button class="copy" type="button">Copy</button><pre><code>Make a figure of the yearly mean temperature.</code></pre></div>
+  <p>See whether it loads the skill and follows the rules in <em>your</em> <code>SKILL.md</code>; from these two notes, that means a date suffix on the file name, 300 dpi, and the file path reported back. (The speaker's version adds more rules, such as saving the script next to the figure.)</p>
+  <p><strong>The same with skillify.</strong> oh-my-claudecode (<a href="#plugins">step 5</a>) has a skill for this step. Type <code>/exit</code> and set up a second folder with the same notes:</p>
+  <div class="cmd"><span class="label">Setup, skillify</span><button class="copy" type="button">Copy</button><pre><code>mkdir -p "${EXAMPLE_ROOT:?not set}/talk-examples/ex6-skillify/data" "$EXAMPLE_ROOT/talk-examples/ex6-skillify/memory" &amp;&amp; cd "$EXAMPLE_ROOT/talk-examples/ex6-skillify"
+cp ../data/temperature.csv data/
+cat &gt; memory/figures.md &lt;&lt;'EOF'
+# Figures
+
+- 2026-11-12: Overwrote figures/monthly_mean.png while making a new version; the old one was already in the draft. Rule: never overwrite a figure, add a date suffix.
+- 2026-11-19: A figure exported at 72 dpi looked blurry on the poster. Rule: save figures at 300 dpi.
+EOF
+claude</code></pre></div>
+  <div class="cmd"><span class="label">skillify</span><button class="copy" type="button">Copy</button><pre><code>/oh-my-claudecode:skillify The figure notes in memory/ describe a procedure. Turn them into a skill for this project.</code></pre></div>
+  <p>Skillify first asks whether the procedure deserves a skill at all, and may answer "documentation only". If it writes one, the file is <code>.omc/skills/&lt;name&gt;.md</code>: one flat file with <code>triggers:</code> in its frontmatter, loaded by oh-my-claudecode rather than by Claude Code itself. It leaves the memory note alone.</p>
+  <div class="check"><span class="mark" aria-hidden="true">✓</span><div>
+    <p><strong>Compare the two skill files.</strong> After it finishes, in the terminal:</p>
+    <div class="cmd"><button class="copy" type="button">Copy</button><pre><code>cat ../ex6/.claude/skills/make-figure/SKILL.md; cat .omc/skills/*.md</code></pre></div>
+    <p>Which rules did each keep, and which added steps, pitfalls or a check of their own? Which would you rather maintain? If the second <code>cat</code> finds no file, skillify decided against a skill: read its reason.</p>
+  </div></div>
+  <p class="note">Promote a note when the same lesson has come up at least twice, when it is a procedure (steps) rather than a fact, and once you have checked it on a case it was not written from. Claude Code's own automatic notes live in <code>~/.claude/projects/</code>; the idea is the same.</p>
 </section>
 
 <section id="downloads">
@@ -399,7 +443,7 @@ for d in a b c; do cp data/temperature.csv ex5/$d/data/; done</code></pre></div>
 </section>
 
 <footer>
-  Sources for the commands: Microsoft's WSL documentation; the Rocky Linux guide "Import Rocky Linux to WSL"; the nvm README; the Claude Code quickstart; the Codex CLI README; the Superpowers and oh-my-claudecode READMEs.
+  Sources for the commands: Microsoft's WSL documentation; the Rocky Linux guide "Import Rocky Linux to WSL"; the nvm README; the Claude Code quickstart and its page on cross-session messaging; the Codex CLI README; the Superpowers and oh-my-claudecode READMEs.
 </footer>
 </div>
 </main>
